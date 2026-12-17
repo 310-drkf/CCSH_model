@@ -86,8 +86,32 @@ function leafTexture(){
  const t=new T.CanvasTexture(a.canvas);t.colorSpace=T.SRGBColorSpace
  return t
 }
+function flowerTexture(){
+ const a=canvas(256)
+ let seed=67
+ const next=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let j=0;j<22;j++){
+  const angle=j*2.4,r=49+next()*58,x=128+Math.cos(angle)*r,y=128+Math.sin(angle)*r
+  a.strokeStyle='#493d32';a.lineWidth=2;a.beginPath();a.moveTo(128,128);a.lineTo(x,y);a.stroke()
+  for(let i=0;i<16;i++){
+   const t=.17+next()*.82,u=128+(x-128)*t+(next()-.5)*29,v=128+(y-128)*t+(next()-.5)*29
+   a.fillStyle=['#4b733c','#71954b','#96ad62'][Math.floor(next()*3)]
+   a.beginPath();a.ellipse(u,v,6+next()*5,2+next()*2,angle,0,Math.PI*2);a.fill()
+   if(i%4===0){
+    const pink=['#d56094','#ee8fb6','#b74d85'][Math.floor(next()*3)]
+    a.fillStyle=pink
+    for(let p=0;p<4;p++){
+     const petal=p*Math.PI/2
+     a.beginPath();a.ellipse(u+Math.cos(petal)*4,v+Math.sin(petal)*4,4.4,2.5,petal,0,Math.PI*2);a.fill()
+    }
+   }
+  }
+ }
+ const t=new T.CanvasTexture(a.canvas);t.colorSpace=T.SRGBColorSpace
+ return t
+}
 export function surfaces(){
- const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
+ const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry(),flower=new T.PlaneGeometry()
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81])
@@ -114,6 +138,7 @@ export function surfaces(){
   #include <opaque_fragment>`)
  }
  const mats=new Map([[tile,cladding(512,8,16,1.6,.57)],[paving,cladding(512,8,8,3.2,.9)],[pane,glass],[sprig,leaves]])
+ mats.set(flower,new T.MeshLambertMaterial({map:flowerTexture(),alphaTest:.43,side:T.DoubleSide}))
  function capture(r,scene,windows){
   windows.visible=false;probe.position.set(1,5,4)
   r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true
@@ -140,5 +165,5 @@ export function surfaces(){
    s.fragmentShader='uniform sampler2D contact; varying vec2 aoPos;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=texture2D(contact,aoPos).r;')
   }
  }
- return {kind,mats,sprig,pane,capture,bakeContacts}
+ return {kind,mats,sprig,flower,pane,capture,bakeContacts}
 }

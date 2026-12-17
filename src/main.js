@@ -859,18 +859,18 @@ for(const z of [-11,3,17]){
  for(const y of [.45,.72,.96])slopingRun(44.06,47.1,y,y+1.13,z,.054,.054,rail18)
  block(45.58,z,3.08,.06)
 }
-// Timber pergola parallel to the east wing, clear of the curved track.
-const wood=0x674932
+// Pergola parallel to the east wing, clear of the curved track.
+const wood=0x3b322e
 for(const x of [39.25,42.5]){
- box(x,3.08,-12,.19,.26,8.4,wood)
+ box(x,3.08,-12,.16,.18,8.4,wood)
  for(const z of [-16,-12,-8]){
-  box(x,1.52,z,.17,3.04,.17,wood);block(x,z,.17,.17)
-  box(x,.16,z,.29,.32,.29,metal)
+  box(x,1.52,z,.15,3.04,.15,wood);block(x,z,.17,.17)
+  box(x,.16,z,.27,.32,.27,0xd8d5cb)
  }
 }
-for(let j=0;j<21;j++)box(40.88,3.28,-16.35+j*.435,4.07,.16,.105,0x795b3b)
+for(let j=0;j<21;j++)box(40.88,3.22,-16.35+j*.435,3.66,.09,.08,wood)
 for(const z of [-14,-10]){
- box(42.12,.47,z,.57,.12,2.84,wood)
+ box(42.12,.47,z,.57,.12,2.84,0x4c7380)
  for(const side of [-1,1])box(42.12,.21,z+side*1.1,.41,.42,.24,metal)
  block(42.12,z,.57,2.84)
 }
@@ -893,6 +893,20 @@ function root(x,z){
 }
 const foliage=[]
 batches.set(finish.sprig,foliage)
+const flowers=[]
+batches.set(finish.flower,flowers)
+for(let j=0;j<12;j++)for(let k=0;k<3;k++){
+ const n=j*3+k,x=39.45+k*1.34+Math.sin(n*2.7)*.18,z=-16.4+j*.79+Math.cos(n*1.9)*.16
+ const mat=new T.Matrix4().makeRotationFromEuler(new T.Euler(-1.18+k*.16,n*.71,Math.sin(n)*.15,'YXZ'))
+ mat.scale(new T.Vector3(1.7+Math.sin(n*1.6)*.25,1.32,1)).setPosition(x,3.47+Math.sin(n*2.1)*.11,z)
+ flowers.push([mat,new T.Color(0xffffff)])
+}
+for(let j=0;j<9;j++){
+ const x=j%2?39.22:42.51,z=-15.9+j*.93
+ const mat=new T.Matrix4().makeRotationY(j%2?Math.PI/2:-Math.PI/2)
+ mat.scale(new T.Vector3(1.32,1.24,1)).setPosition(x,2.93+Math.sin(j*2.3)*.18,z)
+ flowers.push([mat,new T.Color(0xffffff)])
+}
 function crown(x,y,z,radius){
  for(let j=0;j<9;j++){
   const angle=j*2.4+rand()*.68,up=rand()*1.8-.75,spread=.62*radius
