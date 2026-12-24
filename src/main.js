@@ -58,15 +58,19 @@ const {hitsHall}=buildPassages({upperSteps,batches,cube,finish,scene,box,block,g
 const {tourStart}=buildViewList({views,westShift})
 const picker=document.querySelector('select')
 // Preserve the saved numeric view IDs while putting the new route first.
-for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
-picker.onchange=()=>{
- const [title,a,b,c,d,h,level=0,upper=false]=views[+picker.value]
+for(const i of [...views.keys()].slice(tourStart).concat([...views.keys()].filter(i=>views[i][0].startsWith('五樓')), [109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55], [...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
+function chooseView(view){
+ const [title,a,b,c,d,h,level=0,upper=false]=view
  deck=level?-level:upper?Math.round((h-1.65)/3.7):0
  active=null
  lookout=upper?0:h||0
  x=level?coreX+a:a;z=level?coreZ+b:b;yaw=c;pitch=d
  if(topView)toggle()
  input.home()
+ updateFloorGuide()
+}
+picker.onchange=()=>{
+ chooseView(views[+picker.value])
  picker.selectedIndex=0;picker.blur()
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
@@ -93,8 +97,15 @@ document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=(
  deck=0;active=null;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
  input.home()
+ updateFloorGuide()
 })
-onkeydown=e=>{if(e.target===picker)return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
+onkeydown=e=>{
+ if(e.target===picker)return
+ keys[e.code]=true
+ if(e.repeat)return
+ if(e.code==='KeyM')toggle()
+ if(/^(Digit|Numpad)[1-5]$/.test(e.code))goToFloor(Number(e.code.slice(-1))-1)
+}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={}}
 const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
@@ -107,13 +118,33 @@ const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
 })
 const nav=input.view
 const walker=navigation({shutter,westShift,hitsHall,wings,lowGallery,walls,elevation})
+const floorButtons=[...document.querySelectorAll('#floorGuide button')]
+function updateFloorGuide(){
+ for(const button of floorButtons)button.setAttribute('aria-pressed',String(active===null&&deck===Number(button.dataset.floor)))
+}
+function goToFloor(level){
+ // Put every shortcut on the lift landing, outside the stairwell.
+ const h=level*3.7+1.65
+ chooseView([level===0?'一樓 · 電梯前':floorName(level)+' · 電梯前',coreX,coreZ+1.45,0,.02,level?h:0,0,level>0])
+ routeHint.hidden=false
+ routeHint.textContent=floorName(level)+'　忠孝樓電梯前 · 沿樓梯與連橋漫遊'
+}
+for(const button of floorButtons)button.onclick=()=>{
+ goToFloor(Number(button.dataset.floor))
+ document.body.classList.remove('expanded')
+ const more=document.querySelector('#more')
+ more.setAttribute('aria-expanded','false');more.setAttribute('aria-label','展開地點選單');more.textContent='•••'
+}
+updateFloorGuide()
 function free(u,v){return walker.resolve(deck,active,x,z,u,v)!==null}
 function move(u,v){
  const next=walker.resolve(deck,active,x,z,u,v)
  if(!next)return
- deck=next.deck
+  const changed=deck!==next.deck||active!==next.active
+  deck=next.deck
  active=next.active
  x=u;z=v
+  if(changed)updateFloorGuide()
 }
 function walkHeight(){return walker.height(deck,active,x,z)}
 let last=performance.now(),previousFrame
@@ -199,6 +230,10 @@ function frame(now){
   routeHint.textContent=floor+'　仁愛樓 ↔ 信義樓 ↔ 教資中心 · 平接，尺寸推估'
  if(deck===2&&x>46.03&&x<48.18&&z>=-23.39&&z<30)routeHint.textContent="3F　仁愛樓 · 北往信義樓，南往忠孝樓"
  if(deck===3&&active===null&&z<30)routeHint.textContent=z>25?'4F　東南轉角 · 高差推估':x>45?'4F　仁愛樓 · 操場在西側':z< -30?'4F　教資中心往南 · 接點推估':'4F　北側連廊往東'
+ if(deck===4&&active===null&&x>14.8&&x<39.4&&z>32.5&&z<35.1){
+  routeHint.hidden=topView
+  routeHint.textContent='5F　忠孝樓東廊 · 往西連橋、往東樓梯 · 路線推估'
+ }
  if(deck===3&&active===null){
   map.beginPath()
   for(const [u,v] of [[coreX,coreZ+1.45],[coreX,bridgeZ],[13,bridgeZ],[13,wings.east.aisle],[44.94,wings.east.aisle],[44.94,29.37],[47.12,29.37],[47.12,-26.58],[12.88,-26.58],[12.88,-50.58]])map.lineTo(u,v)

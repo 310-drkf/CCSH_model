@@ -83,6 +83,7 @@ export function galleryFree(x,z,wings,deck){
  if(x<bridgeWest&&z>=(deck>=3?upperEdge-.83:signEdge-.4))return false
  if(deck===3&&x< -7.78&&x> -9.82&&z<31.73&&z>29.95)return false
  if(deck===4&&x< -7.61&&z>35.57)return false
+ if(deck===4&&x>=15.15&&x<39.35&&z>32.76&&z<34.22)return true
  if(deck===3){
   if(x<bridgeWest&&z>=streetEdge-.32)return false
   if(x< -6.73&&x> -8&&z>37.63&&z<38.36)return false
@@ -96,7 +97,8 @@ export function galleryFree(x,z,wings,deck){
   // Provisional court-side turn. The passage is reported, the entry side is unknown.
   const dz=z-bridgeZ
   if(x>11.74&&x<13.14&&dz> -3.83&&dz<2.56)return true
-  if(x>12&&x<14.81&&dz> -3.83&&dz< -3.21)return true
+  if(x>12&&x<15.32&&dz> -3.83&&dz< -3.21)return true
+  if(x>15&&x<17.1&&dz> -3.83&&dz< -2.7)return true
   if(x>14.12&&x<14.81&&dz> -3.83&&dz<2.47)return true
   // 163307 03:58–04:05. The gap north of the display cases turns west.
   if(x< -9.05&&x> -69)return Math.abs(z-wings.west.aisle)<.39
@@ -487,7 +489,9 @@ function fifthEast(b,stone){
  // Model a narrow strip behind the display without inventing an office interior.
  part(11.46,.52,-3.58,.18,1.04,1.38)
  part(13.32,.52,-4.24,3.9,1.04,.18)
- part(15.22,1.69,-.64,.2,3.38,7.36)
+ // Provisional doorway from the short platform into the upper east corridor.
+ part(15.22,1.69,.24,.2,3.38,5.60)
+ part(15.22,2.96,-3.44,.2,.84,1.76)
  part(14.46,1.69,2.94,1.52,3.38,.2)
  part(13.7,1.62,.06,.2,3.24,5.88)
  part(14.46,.006,1.36,1.34,.012,3.12,0x888681)

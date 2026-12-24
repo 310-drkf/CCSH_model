@@ -328,6 +328,10 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  assert.deepEqual(await p.evaluate(()=>[canWalk(13.7,37.94),canWalk(14.46,37.94),canWalk(15.22,37.94)]),[false,true,false])
  await walk('w',3.52);await walk('d',2.13);await walk('s',5.4)
  await walk('w',5.4);await walk('a',2.13);await walk('s',3.52)
+ // Continue through the estimated 5F east gallery to the shared stair and back.
+ await walk('w',3.6);await walk('d',4.37);await walk('w',.9)
+ await walk('d',22.5)
+ await walk('a',22.5);await walk('s',.9);await walk('a',4.37);await walk('s',3.6)
  await walk('d',.67);await walk('a',19.28);await walk('w',1.695)
  for(let k=3;k>=-1;k--){
   await walk('w',5.28);await walk('d',5.44);await walk('s',5.28)

@@ -8,6 +8,7 @@ import {eastWash,washCut,doorCut} from '../buildings/zhongxiao/east-wash.js'
 import {outside,sharedCuts,sharedStair} from '../routes/shared-stair.js'
 import {hallCollision} from '../buildings/zhongxiao/hall-collision.js'
 import {buildTour,cuts as tourCuts} from '../routes/dec18-route.js'
+import {fifthCorridor,fifthCut} from '../buildings/zhongxiao/fifth-corridor.js'
 
 export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage}){
  const portalCuts=[
@@ -29,10 +30,11 @@ export function buildPassages({upperSteps,batches,cube,finish,scene,box,block,gr
  for(const z of [17.99,15.87])block(-48.35,z,1.48,2.05)
  block(-48.2,20.23,1.46,2.03)
  trackRamp(box)
- subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],[...sharedCuts,washCut,doorCut])
+ subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig&&g!==finish.flower)],[...sharedCuts,washCut,doorCut,fifthCut])
  eastWash(box)
  eastDeck(box,scene)
  sharedStair(box,scene)
+ fifthCorridor(box)
  outside.build(box,grade,block)
  subtractBoxes(batches,[cube,...Array.from(finish.mats.keys()).filter(g=>g!==finish.sprig)],tourCuts)
  streetBay(box,block)

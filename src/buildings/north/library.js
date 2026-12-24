@@ -137,18 +137,18 @@ export function buildLibrary({finish,cube,box,walls,glass,white,metal,cream,scen
   for(const y of [.45,.72,.96])slopingRun(44.06,47.1,y,y+1.13,z,.054,.054,rail18)
   block(45.58,z,3.08,.06)
  }
- // Timber pergola parallel to the east wing, clear of the curved track.
- const wood=0x674932
+ // School photographs show dark slender members and pale foot sleeves.
+ const wood=0x3b322e
  for(const x of [39.25,42.5]){
-  box(x,3.08,-12,.19,.26,8.4,wood)
+  box(x,3.08,-12,.16,.18,8.4,wood)
   for(const z of [-16,-12,-8]){
-   box(x,1.52,z,.17,3.04,.17,wood);block(x,z,.17,.17)
-   box(x,.16,z,.29,.32,.29,metal)
+   box(x,1.52,z,.15,3.04,.15,wood);block(x,z,.17,.17)
+   box(x,.16,z,.27,.32,.27,0xd8d5cb)
   }
  }
- for(let j=0;j<21;j++)box(40.88,3.28,-16.35+j*.435,4.07,.16,.105,0x795b3b)
+ for(let j=0;j<21;j++)box(40.88,3.22,-16.35+j*.435,3.66,.09,.08,wood)
  for(const z of [-14,-10]){
-  box(42.12,.47,z,.57,.12,2.84,wood)
+  box(42.12,.47,z,.57,.12,2.84,0x4c7380)
   for(const side of [-1,1])box(42.12,.21,z+side*1.1,.41,.42,.24,metal)
   block(42.12,z,.57,2.84)
  }

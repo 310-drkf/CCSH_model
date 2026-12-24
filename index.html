@@ -11,6 +11,14 @@ select{position:fixed;left:18px;top:105px;background:#153a37ef;color:white;borde
 .noNames .tag{display:none}
 @media(max-width:700px),(max-height:510px){.air .tag{font-size:10px;padding:1px 2px}.tag:nth-last-child(9),.tag:nth-last-child(5),.tag:nth-last-child(2){writing-mode:vertical-rl}}
 #routeHint{position:fixed;z-index:3;top:154px;left:18px;padding:8px 12px;background:#123932eb;color:#ffe4a0;border-radius:10px;pointer-events:none;font-size:13px}
+#floorGuide{position:fixed;top:150px;left:18px;z-index:5;display:flex;align-items:center;gap:3px;padding:5px;background:#102e2de8;backdrop-filter:blur(12px);border:1px solid #ffffff24;border-radius:11px}
+#floorGuide span{padding:0 4px 0 7px;color:#d4e6df;font-size:12px;white-space:nowrap}
+#floorGuide button{margin:0;padding:0 8px;min-width:34px;min-height:34px;font-size:13px}
+#floorGuide button[aria-pressed="true"]{background:#c6efbc;color:#163d34}
+.air #floorGuide{display:none}
+#routeHint{top:204px}
+@media(max-height:520px){#routeHint{top:9px}}
+@media(min-width:651px) and (max-height:520px){#floorGuide{top:150px}}
 @media(max-height:520px){#routeHint{top:9px;left:50%;transform:translateX(-50%);white-space:nowrap}}
 
 #touchTip,#touchTip b,.air #touchTip span{display:none}
@@ -52,13 +60,16 @@ header,.air:before,#touchTip{pointer-events:none}
  body:not(.expanded) #mode{background:transparent;color:white;padding:0 11px;font-size:13px}
  #resetView{bottom:calc(70px + env(safe-area-inset-bottom));right:14px;background:#102e2d99;border-radius:24px}
  .expanded footer,.expanded.air footer{bottom:calc(72px + env(safe-area-inset-bottom))}
- .expanded select{top:auto;bottom:calc(132px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90vw}
+ #floorGuide{display:none}
+ .expanded:not(.air) #floorGuide{display:flex;top:auto;bottom:calc(132px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
+ .expanded select{top:auto;bottom:calc(185px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90vw}
  .expanded #pad,.expanded #resetView{display:none}
  .air #names,.air #angle,.air:before{background:#102e2d99}
 }
-</style><button id="more" aria-label="展開地點選單" aria-expanded="false">•••</button><div id="routeHint" hidden></div><button id="names">隱藏樓名</button><button id="angle">切換斜視</button><header><small>CCSH　/　臺南　·　12.18 估模</small>家齊高中　校園漫遊</header>
+</style><button id="more" aria-label="展開地點選單" aria-expanded="false">•••</button><div id="routeHint" hidden></div><button id="names">隱藏樓名</button><button id="angle">切換斜視</button><header><small>CCSH　/　臺南　·　校園估模</small>家齊高中　校園漫遊</header>
+<nav id="floorGuide" aria-label="忠孝樓樓層"><span>忠孝樓</span><button type="button" data-floor="0" aria-label="前往忠孝樓一樓">1F</button><button type="button" data-floor="1" aria-label="前往忠孝樓二樓">2F</button><button type="button" data-floor="2" aria-label="前往忠孝樓三樓">3F</button><button type="button" data-floor="3" aria-label="前往忠孝樓四樓">4F</button><button type="button" data-floor="4" aria-label="前往忠孝樓五樓">5F</button></nav>
 <aside><canvas id="map" width="208" height="160"></canvas></aside>
-<select aria-label="校內與沿街視角"><option disabled selected>校內與沿街視角</option></select><footer><button id="mode">鳥瞰</button><button>校門</button><button>操場</button><button>信義樓</button><button>仁愛樓</button><div id="hint">WASD 或方向鍵移動　·　拖曳環顧　·　Shift 快走　·　M 切換鳥瞰</div></footer>
+<select aria-label="校內與沿街視角"><option disabled selected>校內與沿街視角</option></select><footer><button id="mode">鳥瞰</button><button>校門</button><button>操場</button><button>信義樓</button><button>仁愛樓</button><div id="hint">WASD 或方向鍵移動　·　拖曳環顧　·　Shift 快走　·　1–5 換樓　·　M 切換鳥瞰</div></footer>
 <div id="pad" aria-label="移動搖桿"><span></span></div>
 <button id="resetView" hidden>重設縮放</button>
 

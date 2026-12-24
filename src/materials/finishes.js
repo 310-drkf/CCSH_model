@@ -151,6 +151,31 @@ function leafTexture(){
  const t=new T.CanvasTexture(a.canvas);t.colorSpace=T.SRGBColorSpace
  return t
 }
+// Small clusters inferred from the school photographs of the library pergola.
+// A separate seed keeps the foliage and the rest of the campus unchanged.
+function flowerTexture(){
+ const a=canvas(256)
+ let flowerSeed=67
+ const next=()=>((flowerSeed=flowerSeed*16807%2147483647)/2147483647)
+ for(let j=0;j<22;j++){
+  const angle=j*2.4,r=49+next()*58,x=128+Math.cos(angle)*r,y=128+Math.sin(angle)*r
+  a.strokeStyle='#493d32';a.lineWidth=2;a.beginPath();a.moveTo(128,128);a.lineTo(x,y);a.stroke()
+  for(let i=0;i<16;i++){
+   const t=.17+next()*.82,u=128+(x-128)*t+(next()-.5)*29,v=128+(y-128)*t+(next()-.5)*29
+   a.fillStyle=['#4b733c','#71954b','#96ad62'][Math.floor(next()*3)]
+   a.beginPath();a.ellipse(u,v,6+next()*5,2+next()*2,angle,0,Math.PI*2);a.fill()
+   if(i%4===0){
+    a.fillStyle=['#d56094','#ee8fb6','#b74d85'][Math.floor(next()*3)]
+    for(let p=0;p<4;p++){
+     const petal=p*Math.PI/2
+     a.beginPath();a.ellipse(u+Math.cos(petal)*4,v+Math.sin(petal)*4,4.4,2.5,petal,0,Math.PI*2);a.fill()
+    }
+   }
+  }
+ }
+ const t=new T.CanvasTexture(a.canvas);t.colorSpace=T.SRGBColorSpace
+ return t
+}
 // Ground stone in the basement stair. Use an independent, repeatable chip field.
 export const basementRiser=0xfffdf9,basementStone=0xbeb5ab,basementStrip=0x8c7865
 function terrazzo(){
@@ -263,7 +288,7 @@ function galleryStone(target){
 // vertically at piers. Use world-space UVs instead of extruded grout.
 export const sideTile=0x424442,renaiFloor=0x95979a,renaiWall=0xeaf0ee,renaiPier=0xedece7
 export function surfaces(){
- const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry()
+ const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry(),flower=new T.PlaneGeometry()
  const sideFloor=new T.BoxGeometry(),polished=new T.BoxGeometry(),courses=new T.BoxGeometry(),upright=new T.BoxGeometry()
  const galleryFloor=new T.BoxGeometry(),liftFloor=new T.BoxGeometry()
  const chips=new T.BoxGeometry(),stone=new T.BoxGeometry(),alloy=new T.BoxGeometry(),slate=new T.BoxGeometry()
@@ -327,6 +352,7 @@ export function surfaces(){
  const southOpening=new T.Vector3()
  const mats=new Map([[chips,terrazzo()],[stone,aggregate(southOpening)],[slate,cladding(512,8,8,2.64,.48)],
  [alloy,new T.MeshStandardMaterial({metalness:.28,roughness:.34})],[tile,cladding(512,10,14,1.4,.57)],[paving,cladding(512,8,8,3.2,.9)],[pane,glass],[sprig,leaves]])
+ mats.set(flower,new T.MeshLambertMaterial({map:flowerTexture(),alphaTest:.43,side:T.DoubleSide}))
  // One static low-resolution reflection of the west gallery. Hide the
  // reflecting floor itself when updating its cube to avoid feedback.
  mats.set(westBrick,walkFinish(false))
@@ -532,5 +558,5 @@ export function surfaces(){
  mats.set(courses,galleryCeramic(false))
  mats.set(upright,galleryCeramic(true))
  seed=beforeCladding
- return {kind,mats,sprig,pane,capture,bakeContacts,stoneMap:mats.get(stone).map}
+ return {kind,mats,sprig,flower,pane,capture,bakeContacts,stoneMap:mats.get(stone).map}
 }

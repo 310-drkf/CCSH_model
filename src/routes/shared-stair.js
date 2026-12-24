@@ -122,17 +122,16 @@ export function sharedMove(k,x,z,u,v){
  }
  const b=sharedY(j,u,v)
  if(b===undefined){
-  if(a!==undefined&&!(k>0&&k<4&&u<39&&v>32.65&&v<34.17)&&!(k===3&&v<28.1&&u>46.36&&u<47.82))return false
+  if(a!==undefined&&!(k>0&&k<=4&&u<39&&v>32.65&&v<34.17)&&!(k===3&&v<28.1&&u>46.36&&u<47.82))return false
   if(inside(u,v,39,48.16,28.1,34.56)||k!==3&&inside(u,v,46.04,48.17,21,28.1))return false
   return null
  }
- if(!northDoor&&a===undefined&&!(k>0&&k<4&&x<39&&v>32.65&&v<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
+ if(!northDoor&&a===undefined&&!(k>0&&k<=4&&x<39&&z>32.65&&z<34.17)&&!(k===3&&z<28.1&&u>46.36&&u<47.82))return false
  if(a!==undefined&&Math.abs(a-b)>.205)return false
  if(k===1&&(u>41.08&&u<43.92&&v<33.05&&v>32||u>47.37&&v>27.54&&v<30.06||v>29.11&&v<30.06&&u>45.79))return false
  if(v<28.42&&u<46.35||u<39.6&&v<32.62||u>47.8&&v<31||v<28.42&&(u<46.38||k===0&&v<limit(k)+.35))return false
  if((k===2||k===3)&&v>=northLimit&&v<=30.04&&renaiObstacle(u,v))return false
  if(k===3&&Math.abs(u-41.16)<.38&&v>33.83)return false
- if(k===4&&u<39.34)return false
  if(v>34.21||v<32.65&&v>=32.28&&(u<39.64||u>40.81&&u<44.16||u>45.73))return false
  if(v>=29.58&&v<32.28&&(u>40.8&&u<44.15||u>45.73&&u<46.36))return false
  if(u>41.08&&u<43.12&&v>32&&v<33.05||u>44.15&&u<45.6&&v>33.95)return false
@@ -366,7 +365,8 @@ export function sharedStair(b,scene){
   // Openings stop at the respective terminal platforms.
   if(k===4){
    b(44.65,y+1.55,32.24,7.1,3.1,.15,tile)
-   b(39,y+1.55,33.42,.12,3.1,2.28,tile)
+   // Upper threshold is left open for the estimated east gallery.
+   b(39,y+2.88,33.42,.12,.44,2.28,tile)
   }
   if(k===1){
    for(const dx of [-1,0,1])b(40.82+dx,y+1.48,34.41,.59,.67,.025,dx===1?0xd3c8ae:0xcfcfcb)
