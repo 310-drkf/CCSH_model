@@ -1115,6 +1115,8 @@ for(let k=1;k<=4;k++){
 }
 // Wrap the steps around both wings, with the same rise on the diagonal.
 const rise18=.125, tread18=.33,landing18=1.125
+// User photo: pale aggregate paving and darker stair treads with light nosings.
+box(33.9,.011,-19.8,21.8,.014,10.2,0xb3b2ab)
 // The interior and short foyer meet the existing library landing at its height.
 box((X(560)+X(622))/2,1.029,(Z(80)+Z(150))/2,(622-560)*scale-.22,.2,(150-80)*scale-.22,0xc5c4bc)
 localBox(0,1.029,-3.25,8,.2,6.5,0xc5c4bc)
@@ -1132,10 +1134,10 @@ for(const xx of [54,59,64]){
 box(53,1.52,-29.9,2.4,.78,.9,0xa48769);block(53,-29.9,2.4,.9)
 for(let j=0;j<9;j++){
  const off=(8.5-j)*tread18,h=(j+1)*rise18
- terrace(8.7,-26.5+off,65.4,tread18+.001,h,0xbcbdb6)
- terrace(47-off,2.1,tread18+.001,48.2,h,0xc0c0b8)
+ terrace(8.7,-26.5+off,65.4,tread18+.001,h,0x838581)
+ terrace(47-off,2.1,tread18+.001,48.2,h,0x838581)
  const v=1.5+off,w=9.7-.82*v
- localStep(v,w,tread18+.003,h+.004,0xc5c4bc)
+ localStep(v,w,tread18+.003,h+.004,0x838581)
  localBox(0,h+.009,v+.128,w,.011,.044,0xddd6c8)
  box(8.7,h+.005,-26.36+off,65.4,.012,.04,trim18)
  box(46.86-off,h+.005,2.1,.04,.012,48.2,trim18)
@@ -1170,6 +1172,13 @@ for(const x of [39.25,42.5]){
   box(x,.16,z,.27,.32,.27,0xd8d5cb)
  }
 }
+// Curved red paving band follows the planting edge in the supplied overview.
+const plazaEdge=[[24,-16.4],[28,-16.7],[32,-16.5],[36,-16],[39,-15.2],[41,-14.75]]
+for(let j=1;j<plazaEdge.length;j++){
+ const [ax,az]=plazaEdge[j-1],[bx,bz]=plazaEdge[j],dx=bx-ax,dz=bz-az
+ box((ax+bx)/2,.027,(az+bz)/2,Math.hypot(dx,dz),.012,.13,0xb67f75)
+ batches.get(cube).at(-1)[0].makeRotationY(-Math.atan2(dz,dx)).scale(new T.Vector3(Math.hypot(dx,dz),.012,.13)).setPosition((ax+bx)/2,.027,(az+bz)/2)
+}
 for(let j=0;j<21;j++)box(40.88,3.22,-16.35+j*.435,3.66,.09,.08,wood)
 for(const z of [-14,-10]){
  box(42.12,.47,z,.57,.12,2.84,0x4c7380)
@@ -1185,9 +1194,9 @@ let seed=31
 function rand(){return (seed=seed*16807%2147483647)/2147483647}
 const plantingBeds=new T.CylinderGeometry(.69,.72,.065,24)
 const edging=new T.TorusGeometry(.71,.047,6,28).rotateX(Math.PI/2)
-function root(x,z){
+function root(x,z,edgeColor=0x978e7e){
  box(x,.023,z,1,1,1,0x584739,plantingBeds)
- box(x,.062,z,1,1,1,0x978e7e,edging)
+ box(x,.062,z,1,1,1,edgeColor,edging)
  for(let i=0;i<5;i++){
   const a=1.257*i+x
   limb(new T.Vector3(x+.54*Math.sin(a),.05,z+.54*Math.cos(a)),new T.Vector3(x,.45,z),.2)
@@ -1257,7 +1266,7 @@ for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32]
  }
 }
 // Open central axis to the library, with a smaller flowering tree by the pergola.
-root(37.6,-13.85);block(37.6,-13.85,.42,.42)
+root(37.6,-13.85,0xb67f75);block(37.6,-13.85,.42,.42)
 limb(new T.Vector3(37.6,0,-13.85),new T.Vector3(37.7,3.6,-13.85),.31)
 for(let j=0;j<8;j++){
  const u=37.7+1.42*Math.cos(j*2.4),v=-13.85+Math.sin(j*2.4)*1.3,h=4.4+rand()*1.55

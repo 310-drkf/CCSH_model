@@ -70,6 +70,27 @@ function cladding(n,cols,rows,meters,roughness){
  }
  return m
 }
+function plazaAggregate(){
+ // A separate deterministic seed avoids changing the surrounding plants.
+ let aggregateSeed=181
+ const next=()=> (aggregateSeed=aggregateSeed*16807%2147483647)/2147483647
+ const a=canvas(512);a.fillStyle='#bcbdb9';a.fillRect(0,0,512,512)
+ for(let i=0;i<34000;i++){
+  const x=Math.floor(next()*512),y=Math.floor(next()*512),size=next()>.9?2:1
+  a.fillStyle=i%4===0?'rgba(45,48,46,.33)':i%3===0?'rgba(245,245,237,.5)':'rgba(85,87,83,.16)'
+  a.fillRect(x,y,size,size)
+ }
+ const map=wrap(a);map.colorSpace=T.SRGBColorSpace
+ const m=new T.MeshStandardMaterial({map,bumpMap:map,bumpScale:.006,roughness:.94})
+ m.customProgramCacheKey=()=> 'plaza-aggregate-world-uv'
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+   vec3 p=(instanceMatrix*vec4(position,1.)).xyz;
+   vec2 plane=abs(normal.y)>.5?p.xz:(abs(normal.x)>.5?p.zy:p.xy);
+   vMapUv=plane/3.2;vBumpMapUv=vMapUv;`)
+ }
+ return m
+}
 function leafTexture(){
  const a=canvas(256)
  // Forked twigs with overlapping blades, alpha-cut in both camera and shadow passes.
@@ -111,12 +132,13 @@ function flowerTexture(){
  return t
 }
 export function surfaces(){
- const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry(),flower=new T.PlaneGeometry()
+ const tile=new T.BoxGeometry(),paving=new T.BoxGeometry(),plazaStone=new T.BoxGeometry(),pane=new T.BoxGeometry(),sprig=new T.PlaneGeometry(),flower=new T.PlaneGeometry()
  const glassColors=new Set([0x456674,0x637480,0x445463,0x586262,0x495954,0x627583,0x34464a,0x4d5b60,0x64737a,0x555451,0x475955,0x839393,0x988d79,0x464449])
  const tiles=new Set([0xe7d9bb,0xd8d2c2,0xb3aa99,0xd8cbb3,0xb8b4aa,0xe1d7bb,0xd3ccb5,0xdad7c9,0xbdb6a7,0xe1d8c6,0xbab6af,0xc7c3ba,0xb5ab98,0xa6a39b,0x939ca4,0xaaa9a3,0xd5d3c9,0xceb5a1,0xc8c9bf])
  const floorColors=new Set([0xd4cbb9,0xb97e69,0xb7aba0,0xb2aba2,0x918c85,0x928e85,0x8f8a81,0xbcbdb6,0xc0c0b8,0xc5c4bc])
  function kind(c,w,h,d,base){
   if(glassColors.has(c)&&h>.45)return pane
+  if(c===0x838581||c===0xb3b2ab)return plazaStone
   if(floorColors.has(c))return paving
   if(tiles.has(c)&&h>.25&&Math.max(w,d)>.28)return tile
   return base
@@ -137,7 +159,7 @@ export function surfaces(){
   outgoingLight=outgoingLight*.61+env*vec3(.61,.79,.92)*(.39+.53*f);
   #include <opaque_fragment>`)
  }
- const mats=new Map([[tile,cladding(512,8,16,1.6,.57)],[paving,cladding(512,8,8,3.2,.9)],[pane,glass],[sprig,leaves]])
+ const mats=new Map([[tile,cladding(512,8,16,1.6,.57)],[paving,cladding(512,8,8,3.2,.9)],[plazaStone,plazaAggregate()],[pane,glass],[sprig,leaves]])
  mats.set(flower,new T.MeshLambertMaterial({map:flowerTexture(),alphaTest:.43,side:T.DoubleSide}))
  function capture(r,scene,windows){
   windows.visible=false;probe.position.set(1,5,4)
