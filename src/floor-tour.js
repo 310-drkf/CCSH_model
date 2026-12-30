@@ -64,6 +64,16 @@ export function createFloorTour(buildings, scale) {
  }
  const furnitureMap=new T.CanvasTexture(furnitureCanvas);furnitureMap.colorSpace=T.SRGBColorSpace;furnitureMap.anisotropy=4
  wood.map=furnitureMap;wood.bumpMap=furnitureMap;wood.bumpScale=.003
+ // Chalkboard smudges echo the school activity photo without reproducing its writing.
+ const boardCanvas=document.createElement('canvas');boardCanvas.width=512;boardCanvas.height=256
+ const ba2=boardCanvas.getContext('2d');ba2.fillStyle='#344f49';ba2.fillRect(0,0,512,256)
+ for(let i=0;i<70;i++){
+  const px=grainRandom()*512,py=grainRandom()*256
+  ba2.strokeStyle='rgba(222,228,210,.025)';ba2.lineWidth=4+grainRandom()*12
+  ba2.beginPath();ba2.moveTo(px,py);ba2.bezierCurveTo(px+22,py-8,px+50,py+8,px+85,py-2);ba2.stroke()
+ }
+ const boardMap=new T.CanvasTexture(boardCanvas);boardMap.colorSpace=T.SRGBColorSpace;boardMap.anisotropy=4
+ board.map=boardMap;board.color.set(0xffffff)
  // Fine brushed-metal streaks are shared by the schematic worktops, ducts and rails.
  const metalCanvas=document.createElement('canvas');metalCanvas.width=metalCanvas.height=256
  const ma=metalCanvas.getContext('2d');ma.fillStyle='#f3f3f1';ma.fillRect(0,0,256,256)

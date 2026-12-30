@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.53
+# 家齊高中校園漫遊 v0.54
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.54 教室黑板
+
+參考[校方活動照片](https://www.ccsh.tn.edu.tw/album/event1-6.jpg)中的深綠黑板，為示意黑板加入淡淡的擦拭痕跡；照片所在教室未確認。
 
 ## v0.53 金屬表面
 
