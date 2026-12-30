@@ -1176,8 +1176,8 @@ for(const [i,b] of tour.choices.entries())buildingPicker.add(new Option(b.name,i
 function updateFloors(){
  const building=tour.choices[+buildingPicker.value],count=building.floors,previous=+floorPicker.value||1
  floorPicker.replaceChildren()
- for(let i=building.basements||0;i>=1;i--){const usage=(building.historicalUses||{})[-i];floorPicker.add(new Option('B'+i+' 地下樓'+(usage?'（'+usage+'・舊圖）':(building.historicalBasements||[]).includes(i)?'（舊圖）':''),-i))}
- for(let i=1;i<=count;i++){const usage=(building.historicalUses||{})[i];floorPicker.add(new Option(i+' 樓'+(usage?'（'+usage+'・舊圖）':building.historical?'（舊圖）':''),i))}
+ for(let i=building.basements||0;i>=1;i--){const facility=(building.facilityUses||{})[-i],usage=(building.historicalUses||{})[-i];floorPicker.add(new Option('B'+i+' 地下樓'+(facility?'（'+facility+'・場館資料）':usage?'（'+usage+'・舊圖）':(building.historicalBasements||[]).includes(i)?'（舊圖）':''),-i))}
+ for(let i=1;i<=count;i++){const facility=(building.facilityUses||{})[i],usage=(building.historicalUses||{})[i];floorPicker.add(new Option(i+' 樓'+(facility?'（'+facility+'・場館資料）':usage?'（'+usage+'・舊圖）':building.historical?'（舊圖）':''),i))}
  for(const i of building.historicalFloors||[])floorPicker.add(new Option(i+' 樓（舊圖）',i))
  const max=Math.max(count,...(building.historicalFloors||[]))
  const next=previous<0?(previous>=-(building.basements||0)?previous:1):Math.min(previous,max)
@@ -1186,8 +1186,8 @@ function updateFloors(){
 }
 function updateFloorNote(){
  const b=tour.choices[+buildingPicker.value],level=+floorPicker.value
- const historical=b.historical||(b.historicalUses||{})[level]||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
- floorNote.textContent='室內與樓梯為示意。'+(historical?'此樓層或用途依舊圖，現況待核對。':'')+' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。'
+ const historical=b.historical||(b.historicalUses||{})[level]||(b.facilityUses||{})[level]||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
+ floorNote.textContent='室內與樓梯為示意。'+(historical?'此樓層或用途依舊圖／場館資料，現況待核對。':'')+' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。'
 }
 function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
 buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();else updateFloorNote();buildingPicker.blur()}

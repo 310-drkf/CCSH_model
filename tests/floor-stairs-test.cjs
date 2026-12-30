@@ -26,6 +26,21 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
    for(let i=0;i<300;i++){step();max=Math.max(max,Math.abs(floorTest.elevation()))}
    key('KeyW','keyup');return {floor:+floor.value,max,state:floorTest.sample()}
   }
+  const enterDance=()=>{
+   enter(4,-1);key('KeyW','keydown');for(let i=0;i<2;i++)step();key('KeyW','keyup')
+   floorTest.turn(-Math.PI/(2*.005),0)
+   key('KeyW','keydown');for(let i=0;i<9;i++)step();key('KeyW','keyup');const inside=floorTest.sample()
+   key('KeyS','keydown');for(let i=0;i<10;i++)step();key('KeyS','keyup')
+   return {inside,back:floorTest.sample()}
+  }
+  const enterTableArea=()=>{
+   enter(4,-1);key('KeyW','keydown');for(let i=0;i<70;i++)step();key('KeyW','keyup')
+   floorTest.turn(-Math.PI/(2*.005),0)
+   key('KeyW','keydown');for(let i=0;i<40;i++)step();const stopped=floorTest.sample()
+   for(let i=0;i<8;i++)step();const blocked=floorTest.sample();key('KeyW','keyup')
+   key('KeyS','keydown');for(let i=0;i<30;i++)step();key('KeyS','keyup')
+   return {stopped,blocked,back:floorTest.sample()}
+  }
   const vehicle=(level)=>{
    enter(1,level);key('KeyW','keydown');for(let i=0;i<25;i++)step();key('KeyW','keyup')
    floorTest.turn(-Math.PI/(2*.005),0)
@@ -43,6 +58,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   enter(2,-1);const eastGarage=walk(1)
   enter(3,5);const historical=walk(1)
   enter(4,2);const auditorium=walk(1)
+  enter(4,-1);const dance=walk(1)
   enter(6,2);const reading=walk(1)
   enter(6,1);const library=walk(1)
   enter(9,1);const cooking=walk(1)
@@ -50,8 +66,8 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   enter(11,1);const parking=walk(1)
   enter(0,4);const top=walk(1)
   enter(1,-2);const bottom=walk(-1)
-  const car=vehicle(-2),scooter=vehicle(-1)
-  return {up,down,basement,garage,eastGarage,historical,auditorium,reading,library,cooking,tower,parking,top,bottom,car,scooter}
+  const danceEntry=enterDance(),tableArea=enterTableArea(),car=vehicle(-2),scooter=vehicle(-1)
+  return {up,down,basement,garage,eastGarage,historical,auditorium,dance,reading,library,cooking,tower,parking,top,bottom,danceEntry,tableArea,car,scooter}
  })
  assert.equal(results.up.floor,2);assert.ok(results.up.max>2.5,'camera ascends the steps')
  assert.equal(results.down,1,'can descend to the previous floor')
@@ -60,6 +76,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  assert.equal(results.eastGarage.floor,1,'east basement stairs reach the ground floor')
  assert.equal(results.historical.floor,6,'historical upper floor is reachable')
  assert.equal(results.auditorium.floor,3,'auditorium stairs reach the next level')
+ assert.equal(results.dance.floor,1,'activity basement stairs reach the ground floor')
  assert.equal(results.reading.floor,3,'reading room stairs reach the next level')
  assert.equal(results.library.floor,2,'library stairs reach the reading room level')
  assert.equal(results.cooking.floor,2,'cooking room stairs reach the next level')
@@ -67,6 +84,11 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  assert.equal(results.parking.floor,2,'parking stairs reach the next level')
  assert.equal(results.top.floor,4,'top floor blocks further ascent')
  assert.equal(results.bottom.floor,-2,'bottom floor blocks further descent')
+ assert.ok(results.danceEntry.inside[1]<-2,'can enter the dance room')
+ assert.ok(results.danceEntry.back[1]>-.2,'can return from the dance room')
+ assert.ok(results.tableArea.stopped[1]<-4,'can enter the table-tennis area')
+ assert.equal(results.tableArea.stopped[1],results.tableArea.blocked[1],'table blocks movement')
+ assert.ok(results.tableArea.back[1]>-.2,'can return from the table-tennis area')
  for(const vehicle of [results.car,results.scooter]){
   assert.ok(vehicle.stopped[1]<-4,'can enter the parking area')
   assert.equal(vehicle.stopped[1],vehicle.blocked[1],'vehicle blocks movement')

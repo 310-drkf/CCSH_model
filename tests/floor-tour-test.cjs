@@ -20,6 +20,11 @@ const {pathToFileURL}=require('node:url')
   assert.equal(await page.locator('#floor-picker option').count(),b.floors+(b.basements||0)+(b.historicalFloors||[]).length,b.name)
   for(const level of b.historicalBasements||[])assert.match(await page.locator('#floor-picker option[value="-'+level+'"]').textContent(),/舊圖/)
   for(const level of b.historicalFloors||[])assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),/舊圖/)
+  for(const [level,use] of Object.entries(b.facilityUses||{})){
+   assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),new RegExp(use+'・場館資料'))
+   await page.locator('#floor-picker').selectOption(level)
+   assert.match(await page.locator('#floor-note').textContent(),/場館資料/)
+  }
   for(const [level,use] of Object.entries(b.historicalUses||{})){
    assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),new RegExp(use+'・舊圖'))
    await page.locator('#floor-picker').selectOption(level)
@@ -54,7 +59,7 @@ const {pathToFileURL}=require('node:url')
  assert.equal(await page.locator('#floor-picker option').count(),7)
  await page.locator('#building-picker').selectOption(String(buildings.length+1))
  assert.equal(await page.locator('#floor-picker option').count(),3)
- for(const [building,level] of [['6','2'],['6','1'],['4','2'],['9','1'],['1','-2'],['1','-1']]){
+ for(const [building,level] of [['6','2'],['6','1'],['4','2'],['4','-1'],['9','1'],['1','-2'],['1','-1']]){
   await page.locator('#building-picker').selectOption(building)
   await page.locator('#floor-picker').selectOption(level)
   await page.locator('body > canvas').last().screenshot()

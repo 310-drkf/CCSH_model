@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.43
+# 家齊高中校園漫遊 v0.44
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.44 四維樓場館空間
+
+[運動部場館資料](https://iplay.sports.gov.tw/GymInfo/IndexPrint/6121)列出 B1 舞蹈教室、桌球場及二樓籃球場；場館照片亦顯示二樓可供集會。依照片加入舞蹈室木牆、鏡面、把杆與桌球區，並將二樓改為集會兼球場示意。座位、球場線與房間配置未實測；舞蹈鏡面以單一固定點的環境反射近似，並非實時平面鏡。照片檔名含 2014，場館現況仍待核對。
 
 ## v0.43 四維樓活動中心入口
 

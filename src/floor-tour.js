@@ -12,12 +12,12 @@ export function createFloorTour(buildings, scale) {
  sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;scene.add(sun)
  const camera=new T.PerspectiveCamera(69,1,.06,300)
  const choices=[...buildings,{name:'忠孝樓·中央塔樓',boundsPx:[0,0,17,22],floors:7,kind:'tower',historical:true},{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
- let group, signTexture, signMaterial, signGeometry, limits, barriers=[], stairAssets=[], nextUp, nextDown, x=0,z=0,yaw=-Math.PI/2,pitch=0
+ let group, signTexture, signMaterial, signGeometry, limits, barriers=[], stairAssets=[], probe, probeTarget, mirrorSurfaces=[], nextUp, nextDown, x=0,z=0,yaw=-Math.PI/2,pitch=0
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
  const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
- const hallWood=mat(0xc49a69), seat=mat(0x855751), curtain=mat(0x8b666a), readingFloor=mat(0xaaa99f)
- const garageFloor=mat(0xa6aaa5), safety=mat(0xd9bd65), rubber=mat(0x303738), vehicleGlass=mat(0x6f888b), lampGlass=mat(0xe8e3c4)
+ const hallWood=mat(0xc49a69), seat=mat(0xaeb5b0), curtain=mat(0x684343), readingFloor=mat(0xaaa99f), hallFloor=mat(0xb9b8af), sportRail=mat(0x8e4946)
+ const garageFloor=mat(0xa6aaa5), safety=mat(0xd9bd65), danceFloor=mat(0x343c3d), mirror=mat(0xa4b1ae), tableBlue=mat(0x435f78), rubber=mat(0x303738), vehicleGlass=mat(0x6f888b), lampGlass=mat(0xe8e3c4)
  const vehicleColors=[0xb5c0bc,0x718d93,0x9d7771,0x89948a].map(mat)
  const steel=new T.MeshStandardMaterial({color:0xc3cfca,metalness:.12,roughness:.42}),cooktop=mat(0x424e50)
  const bookColors=[0x5c7880,0x9b7467,0x6d806a,0xc2a77b,0x7b6c70,0xc5bdb1].map(mat)
@@ -68,6 +68,18 @@ export function createFloorTour(buildings, scale) {
  for(let j=0;j<5;j++){ba.fillStyle='rgba(245,240,220,.35)';ba.fillRect(25,70+j*8,78-(j%2)*20,2)}
  const bookMap=new T.CanvasTexture(bookCanvas);bookMap.colorSpace=T.SRGBColorSpace
  for(const material of bookColors)material.map=bookMap
+ const terrazzo=document.createElement('canvas');terrazzo.width=terrazzo.height=256
+ const ta=terrazzo.getContext('2d');ta.fillStyle='#d0cfc7';ta.fillRect(0,0,256,256)
+ for(let i=0;i<2400;i++){
+  const x=(i*73+Math.floor(i/256)*17)%256,y=(i*43+Math.floor(i/256)*29)%256
+  ta.fillStyle=i%2?'rgba(75,78,72,.14)':'rgba(255,255,245,.25)';ta.fillRect(x,y,1+(i%2),1)
+ }
+ const hallMap=new T.CanvasTexture(terrazzo);hallMap.colorSpace=T.SRGBColorSpace;hallMap.wrapS=hallMap.wrapT=T.RepeatWrapping;hallFloor.map=hallMap;hallFloor.color.set(0xffffff)
+ hallFloor.customProgramCacheKey=()=> 'hall-floor-world-uv'
+ hallFloor.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+  #ifdef USE_MAP
+   vMapUv=(modelMatrix*vec4(position,1.0)).xz/4.0;
+  #endif`)}
  const planks=document.createElement('canvas');planks.width=planks.height=512
  const wa=planks.getContext('2d');wa.fillStyle='#cca97c';wa.fillRect(0,0,512,512)
  for(let row=0;row<16;row++){
@@ -101,7 +113,7 @@ export function createFloorTour(buildings, scale) {
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=(m===wood&&y<=1.1)||(m===dark&&y<=1.2&&h<1)||m===seat;group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
-  if(group){scene.remove(group);group.traverse(object=>{if(object.isInstancedMesh)object.dispose()});group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[]}
+  if(group){scene.remove(group);group.traverse(object=>{if(object.isInstancedMesh)object.dispose()});group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[];if(probeTarget)probeTarget.dispose();probeTarget=probe=null;mirror.envMap=null;mirror.needsUpdate=true;mirrorSurfaces=[]}
   group=new T.Group();scene.add(group);barriers=[]
   const b=choices[index], [l,t,r,e]=b.boundsPx
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=192
@@ -112,7 +124,7 @@ export function createFloorTour(buildings, scale) {
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
   function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
   const length=b.kind==='tower'?7:T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
-  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&(level===1||level===2),cookingRoom=b.name==='科實樓'&&level===1
+  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&(level===1||level===2),cookingRoom=b.name==='科實樓'&&level===1,activityBasement=b.name==='四維樓'&&level===-1
   const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,specialHall?20:9,specialHall?32:readingRoom?23:17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
@@ -170,13 +182,71 @@ export function createFloorTour(buildings, scale) {
    sign(0,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
+  if(activityBasement){
+   // Sports Ministry venue information lists dance and table tennis on B1.
+   box(0,-.1,-roomDepth/2,length,.2,depth,garageFloor)
+   box(0,3.65,-roomDepth/2,length,.2,depth,ceiling);ends(wall)
+   for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
+   box(0,1.8,mid,.16,3.6,roomDepth,wall);barrier(0,mid,.16,roomDepth)
+   // Black dance flooring, timber walls, mirrors and practice rails follow the venue photo.
+   const danceX=-length/4,danceW=length/2-.25,back=-1.6-roomDepth+.1
+   box(danceX,.015,mid,danceW,.03,roomDepth,danceFloor)
+   const doorX=-length/2+3,doorWidth=3.2
+   for(const [left,right] of [[-length/2,doorX-doorWidth/2],[doorX+doorWidth/2,0]])if(right>left){
+    box((left+right)/2,1.45,-1.6,right-left,2.9,.14,wood);barrier((left+right)/2,-1.6,right-left,.14)
+    for(let xx=left+1;xx<right;xx+=1)box(xx,1.45,-1.51,.025,2.85,.035,dark)
+   }
+   box(doorX,3.25,-1.6,doorWidth,.7,.14,wall)
+   box(danceX,.45,back,danceW,.9,.08,wood)
+   mirrorSurfaces.push(box(danceX,2.02,back+.06,danceW,2.15,.05,mirror))
+   probeTarget=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})
+   mirror.envMap=probeTarget.texture;mirror.color.set(0xffffff);mirror.metalness=.9;mirror.roughness=.08;mirror.envMapIntensity=1.15;mirror.needsUpdate=true
+   probe=new T.CubeCamera(.1,90,probeTarget);probe.position.set(danceX,1.7,mid)
+   for(let xx=-length/2+1;xx<0;xx+=2.5)box(xx,2.02,back+.1,.055,2.16,.04,dark)
+   for(const y of [1.05,1.28])box(danceX,y,back+.4,danceW,.045,.05,steel)
+   for(let xx=-length/2+1;xx<0;xx+=3)box(xx,.63,back+.4,.05,1.24,.05,steel)
+   for(let j=1;j<6;j++)box(danceX,.035,-1.6-roomDepth*j/6,danceW,.008,.025,ceilingGrid)
+   // Blue tables, nets and legs indicate a separate table-tennis area.
+   for(let xx=4;xx<length/2-2;xx+=5){
+    const zz=mid
+    box(xx,.76,zz,1.53,.08,2.74,tableBlue);box(xx,.82,zz,1.5,.025,.025,wall)
+    for(const side of [-1,1]){box(xx+side*.75,.805,zz,.02,.01,2.74,wall);box(xx,.805,zz+side*1.35,1.53,.01,.02,wall)}
+    box(xx,.9,zz,1.5,.16,.025,dark);box(xx,.98,zz,1.5,.025,.035,wall)
+    for(const sx of [-1,1])for(const sz of [-1,1])box(xx+sx*.58,.36,zz+sz*1.05,.06,.72,.06,dark)
+    box(xx,.009,zz,1.65,.008,2.85,contact);barrier(xx,zz,1.53,2.74)
+   }
+   for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.4,mid,-roomDepth])box(xx,3.53,zz,1,.04,.32,lamp)
+   for(let xx=-length/2+2;xx<length/2;xx+=2.4)box(xx,3.535,-roomDepth/2,.025,.01,depth,ceilingGrid)
+   for(let zz=-1.6-roomDepth+2;zz<1.6;zz+=2.4)box(0,3.535,zz,length,.01,.025,ceilingGrid)
+   for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
+   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
+  }
   if(specialHall){
    // The archived school map names a second-floor auditorium. Geometry is schematic.
-   box(0,-.1,-roomDepth/2,length,.2,depth,hallWood)
+   box(0,-.1,-roomDepth/2,length,.2,depth,hallFloor)
    box(0,5.6,-roomDepth/2,length,.2,depth,ceiling)
    ends(wall)
    for(const edge of [-1,1])box(edge*length/2,4.6,-roomDepth/2,.16,2,depth,wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,2.8,side,length,5.6,.16,wall);barrier(0,side,length,.16)}
+   // Court lines remain visible under an illustrative assembly arrangement.
+   const courtX=2.5,courtZ=mid,courtLength=Math.min(28,length-12),courtWidth=Math.min(15,roomDepth-3)
+   for(const side of [-1,1]){
+    box(courtX,.012,courtZ+side*courtWidth/2,courtLength,.012,.055,wall)
+    box(courtX+side*courtLength/2,.012,courtZ,.055,.012,courtWidth,wall)
+    const boardX=courtX+side*(courtLength/2-.5)
+    box(boardX,3.48,courtZ,.08,1.05,1.8,wall)
+    const postX=boardX+side*.85
+    box(postX,1.7,courtZ,.12,3.4,.12,dark);box((postX+boardX)/2,3.3,courtZ,.85,.1,.1,dark);barrier(postX,courtZ,.12,.12)
+    const hoop=new T.Mesh(new T.TorusGeometry(.227,.02,8,24).rotateX(Math.PI/2),sportRail)
+    hoop.position.set(boardX-side*.45,3.05,courtZ);group.add(hoop);stairAssets.push(hoop.geometry)
+   }
+   const centreCircle=new T.Mesh(new T.TorusGeometry(1.8,.025,6,48).rotateX(Math.PI/2),wall)
+   centreCircle.position.set(courtX,.022,courtZ);group.add(centreCircle);stairAssets.push(centreCircle.geometry)
+   box(courtX,.012,courtZ,.055,.012,courtWidth,wall)
+   for(let xx=-length/2+3;xx<length/2-2;xx+=5){
+    box(xx,4.75,-1.6-roomDepth+.1,3.6,1,.05,sky)
+    for(const dx of [-1.75,0,1.75])box(xx+dx,4.75,-1.6-roomDepth+.16,.05,1.04,.06,trim)
+   }
    // Warm stage flooring, curtains, and a simple screen.
    box(-length/2+4,.04,mid,7,.08,Math.min(10,roomDepth-1),hallWood)
    box(-length/2+.12,2.7,mid,.12,5.4,Math.min(10,roomDepth),curtain)
@@ -192,9 +262,11 @@ export function createFloorTour(buildings, scale) {
    }
    // Balcony rail and warm linear luminaires suggest the scale in public photos.
    box(1,3.55,-1.6-roomDepth+.65,length-2,.16,1.3,hallWood)
-   box(1,4.45,-1.6-roomDepth+1.25,length-2,.06,.06,dark)
-   for(let xx=-length/2+1;xx<length/2;xx+=2.4)box(xx,4,-1.6-roomDepth+1.25,.06,.9,.06,dark)
+   box(1,4.45,-1.6-roomDepth+1.25,length-2,.06,.06,sportRail)
+   for(let xx=-length/2+1;xx<length/2;xx+=2.4)box(xx,4,-1.6-roomDepth+1.25,.06,.9,.06,sportRail)
    for(let xx=-length/2+4;xx<length/2;xx+=5)for(const zz of [-3.5,-roomDepth/2-1.6,-roomDepth])box(xx,5.48,zz,1,.045,.35,lamp)
+   for(let xx=-length/2+2;xx<length/2;xx+=2.4)box(xx,5.49,-roomDepth/2,.025,.01,depth,ceilingGrid)
+   for(let zz=-1.6-roomDepth+2;zz<1.6;zz+=2.4)box(0,5.49,zz,length,.01,.025,ceilingGrid)
    for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
@@ -400,6 +472,9 @@ export function createFloorTour(buildings, scale) {
  function arrive(fromBelow){x=limits.length/2+1;z=fromBelow?-.8:.8;yaw=Math.PI/2;pitch=0}
  function height(){const progress=T.MathUtils.clamp((x-limits.length/2-2)/6.4,0,1);return Math.floor(progress*20)*3.7/20*(z>0?1:-1)}
  function turn(dx,dy){yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.3,1.3)}
- function render(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65+height(),z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
+ function render(renderer){
+  if(probe){for(const surface of mirrorSurfaces)surface.visible=false;probe.update(renderer,scene);for(const surface of mirrorSurfaces)surface.visible=true;probe=null}
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65+height(),z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)
+ }
  return {choices,create,move,arrive,turn,render,get elevation(){return height()},get state(){return [x,z,yaw,pitch].join(",")}}
 }
