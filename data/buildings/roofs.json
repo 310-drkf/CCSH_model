@@ -17,7 +17,8 @@
       402,
       355
     ],
-    "floors": 5
+    "floors": 5,
+    "basements": 1
   },
   {
     "name": "忠孝樓·東棟",
@@ -57,7 +58,8 @@
       560,
       140
     ],
-    "floors": 4
+    "floors": 4,
+    "basements": 1
   },
   {
     "name": "教資館",
@@ -97,6 +99,7 @@
       644,
       351
     ],
-    "floors": 4
+    "floors": 4,
+    "basements": 1
   }
 ]

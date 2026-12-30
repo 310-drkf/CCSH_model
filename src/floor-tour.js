@@ -21,7 +21,7 @@ export function createFloorTour(buildings, scale) {
   const b=choices[index], [l,t,r,e]=b.boundsPx
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=192
   const ctx=canvas.getContext('2d');ctx.fillStyle='#315b55';ctx.fillRect(0,0,1024,192)
-  ctx.fillStyle='#f5f2db';ctx.font='bold 76px sans-serif';ctx.fillText(b.name+'  ·  '+level+' 樓',38,102)
+  ctx.fillStyle='#f5f2db';ctx.font='bold 76px sans-serif';ctx.fillText(b.name+'  ·  '+(level<0?'B'+(-level):level+' 樓'),38,102)
   ctx.font='38px sans-serif';ctx.fillText('示意導覽',40,160)
   signTexture=new T.CanvasTexture(canvas);signTexture.colorSpace=T.SRGBColorSpace
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
@@ -68,10 +68,13 @@ export function createFloorTour(buildings, scale) {
    box(doorX+doorWidth/2,1.15,-1.59,.08,2.3,.2,wood)
    if(j){const px=left;box(px,1.8,mid,.14,3.6,roomDepth,wall);barrier(px,mid,.14,roomDepth)}
    const outer=-1.6-roomDepth
-   box(cx,.55,outer,span,1.1,.16,wall);box(cx,3.18,outer,span,.84,.16,wall)
-   for(const dx of [-.5,0,.5])box(cx+dx*span,2.1,outer,.12,2.05,.2,trim)
-   for(const dx of [-.25,.25]){const pane=box(cx+dx*span,2.1,outer,span*.48,1.9,.05,sky);pane.material=sky}
-   box(cx,2.05,outer,span,.08,.2,trim)
+   if(level<0){box(cx,1.8,outer,span,3.6,.16,wall)}
+   else{
+    box(cx,.55,outer,span,1.1,.16,wall);box(cx,3.18,outer,span,.84,.16,wall)
+    for(const dx of [-.5,0,.5])box(cx+dx*span,2.1,outer,.12,2.05,.2,trim)
+    for(const dx of [-.25,.25])box(cx+dx*span,2.1,outer,span*.48,1.9,.05,sky)
+    box(cx,2.05,outer,span,.08,.2,trim)
+   }
    // A few fixtures suggest scale without presenting room use as fact.
    box(cx,2.48,-1.68,Math.min(2.3,span*.48),.45,.04,accent)
    box(cx,2.95,mid,1.1,.045,.32,wall)
@@ -82,7 +85,7 @@ export function createFloorTour(buildings, scale) {
   }
   // Horizontal bands and a sill bring the corridor closer to school photos.
   box(0,.95,1.48,length,.13,.09,accent)
-  for(let j=0;j<count;j++)box(-length/2+span*(j+.5),2.8,1.47,Math.min(1.4,span*.4),.5,.06,sky)
+  if(level>0)for(let j=0;j<count;j++)box(-length/2+span*(j+.5),2.8,1.47,Math.min(1.4,span*.4),.5,.06,sky)
   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0
  }
  function free(a,b){return Math.abs(a)<limits.length/2-.3&&b<1.3&&b>-(limits.depth-1.6)+.3&&!barriers.some(([cx,cz,hw,hd])=>Math.abs(a-cx)<hw&&Math.abs(b-cz)<hd)}
