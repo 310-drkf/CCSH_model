@@ -563,15 +563,25 @@ for(let i=0;i<5;i++){
  const y=1.81+i*3.48
  // Return of the screen visible from the track.
  front(-3.57,y,32.54,.08,3.07,4.42,0x56504a)
- for(let j=0;j<12;j++)front(-3.49,y-1.46+j*.265,32.54,.16,.117,4.48,light)
- for(let j=0;j<16;j++)front(-3.49,y,30.32+j*.296,.18,3,.125,light)
+ for(let j=0;j<18;j++)front(-3.49,y-1.44+j*.16,32.54,.16,.075,4.48,light)
+ for(let j=0;j<22;j++)front(-3.49,y,30.32+j*.205,.18,3,.085,light)
  front(-3.46,y-1.65,32.54,.22,.39,4.6,stone)
  front(-7.8,y,30.1,7.66,3.07,.16,0x56504a)
- for(let j=0;j<12;j++)front(-7.8,y-1.46+j*.265,29.96,7.77,.117,.23,light)
- for(let j=0;j<26;j++)front(-11.56+j*.30,y,29.97,.125,3,.25,light)
+ for(let j=0;j<18;j++)front(-7.8,y-1.44+j*.16,29.96,7.77,.075,.23,light)
+ for(let j=0;j<36;j++)front(-11.56+j*.215,y,29.97,.085,3,.25,light)
  front(-7.8,y-1.65,30,8.46,.39,.56,stone)
 }
 for(const u of [-11.79,-3.81])front(u,8.9,29.94,.48,17.8,.65,light)
+// The newer school overview shows slim upper windows and a railing on the tower.
+for(const yy of [18.65,20.15])for(const u of [-10.5,-9,-7.5]){
+ front(u,yy,29.74,.22,.82,.055,0x7a8787)
+ front(u,yy,29.71,.055,.82,.02,0xc1c0b8)
+}
+for(let j=0;j<=6;j++)front(-12.05+j*1.42,21.63,29.83,.055,.9,.06,0x777d78)
+for(const yy of [21.31,21.53,21.75,21.97])front(-7.8,yy,29.83,8.55,.045,.06,0x777d78)
+// Red drainpipe on the west wing, seen in the supplied photograph.
+box(X(282),9.1,Z(304)-1.92,.11,18.2,.11,0x95685d)
+for(let y=1;y<18;y+=3.7)box(X(282),y,Z(304)-1.92,.22,.055,.2,0x666d68)
 // Purple steel screen and bridge floors
 const steel=0x74748d
 for(const y of [3.55,7.25,10.95,14.65]){
