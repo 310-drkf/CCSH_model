@@ -111,7 +111,7 @@ export function createFloorTour(buildings, scale) {
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
   function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
   const length=b.kind==='tower'?7:T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
-  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&level===2,cookingRoom=b.name==='科實樓'&&level===1
+  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&(level===1||level===2),cookingRoom=b.name==='科實樓'&&level===1
   const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,specialHall?20:9,specialHall?32:readingRoom?23:17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
@@ -198,12 +198,21 @@ export function createFloorTour(buildings, scale) {
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
   if(readingRoom){
-   // The archived plan labels a reading room; the detailed layout is illustrative.
+   // The archived plan labels library and reading areas; their layout is illustrative.
    box(0,-.1,-roomDepth/2,length,.2,depth,readingFloor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
    ends(wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
    for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.4,-roomDepth/2-1.6,-roomDepth])box(xx,3.53,zz,1.2,.04,.36,lamp)
+   // A simple service counter distinguishes the historical first-floor library area.
+   if(level===1){
+    box(0,.53,-2.75,3.6,1.06,.8,wood);box(0,1.1,-2.75,3.75,.08,.9,steel);barrier(0,-2.75,3.6,.8)
+    const c=document.createElement('canvas');c.width=512;c.height=128;const a=c.getContext('2d')
+    a.fillStyle='#315b55';a.fillRect(0,0,512,128);a.fillStyle='#f5f2db';a.font='bold 52px sans-serif';a.textAlign='center';a.fillText('圖書館・示意',256,84)
+    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace
+    const material=new T.MeshBasicMaterial({map:texture}),geometry=new T.PlaneGeometry(1.6,.4);stairAssets.push(texture,material,geometry)
+    const plaque=new T.Mesh(geometry,material);plaque.position.set(0,.62,-2.32);group.add(plaque)
+   }
    // Shelving and book colours follow a school activity image, not a surveyed plan.
    const volumes=bookColors.map(()=>[])
    for(let col=0;col<3;col++)for(let row=0;row<2;row++){

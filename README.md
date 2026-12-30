@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.38
+# 家齊高中校園漫遊 v0.39
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.39 教資館一樓圖書館區
+
+[校方舊圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)標示教資館一樓的圖書館辦公、書籍及閱讀空間；因此一樓改為圖書館區示意，加入書架與服務臺，並可走樓梯至二樓。位置、用途與現況仍待核對，模型不代表實際平面。
 
 ## v0.38 忠孝樓地下停車示意
 
