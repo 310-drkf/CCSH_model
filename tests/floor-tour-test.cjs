@@ -5,6 +5,13 @@ const {pathToFileURL}=require('node:url')
 ;(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
  const page=await browser.newPage({viewport:{width:1100,height:700}}),errors=[]
  page.on('pageerror',error=>errors.push(error.message))
+ await page.addInitScript(()=>{
+  window.__drawCalls=0
+  for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){
+   const original=WebGL2RenderingContext.prototype[name]
+   WebGL2RenderingContext.prototype[name]=function(...args){window.__drawCalls++;return original.apply(this,args)}
+  }
+ })
  await page.goto(pathToFileURL(process.cwd()+'/index.html').href)
  assert.equal(await page.locator('#building-picker option').count(),buildings.length+1)
  for(const [i,b] of [...buildings,{name:'機踏車停車棚',floors:3}].entries()){
@@ -20,10 +27,14 @@ const {pathToFileURL}=require('node:url')
  assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('inside')),true)
  await page.waitForTimeout(350)
  await page.screenshot({path:'references/floor-preview.png'})
+ const idle=await page.evaluate(()=>window.__drawCalls)
+ await page.waitForTimeout(300)
+ assert.equal(await page.evaluate(()=>window.__drawCalls),idle,'idle floor tour should not redraw')
  const before=await page.locator('body > canvas').last().screenshot()
  await page.keyboard.down('w');await page.waitForTimeout(650);await page.keyboard.up('w')
  const after=await page.locator('body > canvas').last().screenshot()
  assert.notDeepEqual(before,after,'W should move in the floor tour')
+ assert.ok((await page.evaluate(()=>window.__drawCalls))>idle,'movement should render new frames')
  await page.locator('#floor-picker').selectOption('-1')
  await page.locator('#building-picker').selectOption('4')
  assert.equal(await page.locator('#floor-picker').inputValue(),'1','basement falls back to ground when not listed')

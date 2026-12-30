@@ -1123,7 +1123,12 @@ function frame(now){
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
- if(inFloor){if(f||s)tour.move(f,s,speed);tour.render(r);requestAnimationFrame(frame);return}
+ if(inFloor){
+  if(f||s)tour.move(f,s,speed)
+  const floorState=[tour.state,innerWidth,innerHeight].join(',')
+  if(floorState!==previousFrame){previousFrame=floorState;tour.render(r)}
+  requestAnimationFrame(frame);return
+ }
  const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state

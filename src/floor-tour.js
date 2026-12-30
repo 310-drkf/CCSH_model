@@ -100,5 +100,5 @@ export function createFloorTour(buildings, scale) {
  function move(f,s,speed){const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw));if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz}
  function turn(dx,dy){yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.3,1.3)}
  function render(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65,z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
- return {choices,create,move,turn,render,get position(){return [x,z]}}
+ return {choices,create,move,turn,render,get state(){return [x,z,yaw,pitch].join(",")}}
 }
