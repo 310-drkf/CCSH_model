@@ -31,6 +31,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   key('KeyW','keydown');for(let i=0;i<40;i++)step();key('KeyW','keyup')
   const down=+floor.value
   enter(1,-2);const basement=walk(1)
+  enter(5,-1);const garage=walk(1)
   enter(3,5);const historical=walk(1)
   enter(4,2);const auditorium=walk(1)
   enter(6,2);const reading=walk(1)
@@ -38,11 +39,12 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   enter(11,1);const parking=walk(1)
   enter(0,4);const top=walk(1)
   enter(1,-2);const bottom=walk(-1)
-  return {up,down,basement,historical,auditorium,reading,tower,parking,top,bottom}
+  return {up,down,basement,garage,historical,auditorium,reading,tower,parking,top,bottom}
  })
  assert.equal(results.up.floor,2);assert.ok(results.up.max>2.5,'camera ascends the steps')
  assert.equal(results.down,1,'can descend to the previous floor')
  assert.equal(results.basement.floor,-1,'B2 ascends to B1')
+ assert.equal(results.garage.floor,1,'historical garage stairs reach the ground floor')
  assert.equal(results.historical.floor,6,'historical upper floor is reachable')
  assert.equal(results.auditorium.floor,3,'auditorium stairs reach the next level')
  assert.equal(results.reading.floor,3,'reading room stairs reach the next level')

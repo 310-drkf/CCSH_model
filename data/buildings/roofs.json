@@ -77,7 +77,10 @@
       140
     ],
     "floors": 4,
-    "basements": 1
+    "basements": 1,
+    "historicalUses": {
+      "-1": "地下停車"
+    }
   },
   {
     "name": "教資館",

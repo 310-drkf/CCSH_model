@@ -1081,7 +1081,7 @@ finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
 const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
 let inFloor=false
-const floorToggle=document.querySelector('#floor-toggle')
+const floorToggle=document.querySelector('#floor-toggle'),floorNote=document.querySelector('#floor-note')
 floorToggle.onclick=()=>{
  const collapsed=document.body.classList.toggle('floor-collapsed')
  floorToggle.setAttribute('aria-expanded',String(!collapsed))
@@ -1091,7 +1091,7 @@ for(const [i,b] of tour.choices.entries())buildingPicker.add(new Option(b.name,i
 function updateFloors(){
  const building=tour.choices[+buildingPicker.value],count=building.floors,previous=+floorPicker.value||1
  floorPicker.replaceChildren()
- for(let i=building.basements||0;i>=1;i--)floorPicker.add(new Option('B'+i+' 地下樓'+((building.historicalBasements||[]).includes(i)?'（舊圖）':''),-i))
+ for(let i=building.basements||0;i>=1;i--){const usage=(building.historicalUses||{})[-i];floorPicker.add(new Option('B'+i+' 地下樓'+(usage?'（'+usage+'・舊圖）':(building.historicalBasements||[]).includes(i)?'（舊圖）':''),-i))}
  for(let i=1;i<=count;i++){const usage=(building.historicalUses||{})[i];floorPicker.add(new Option(i+' 樓'+(usage?'（'+usage+'・舊圖）':building.historical?'（舊圖）':''),i))}
  for(const i of building.historicalFloors||[])floorPicker.add(new Option(i+' 樓（舊圖）',i))
  const max=Math.max(count,...(building.historicalFloors||[]))
@@ -1099,10 +1099,15 @@ function updateFloors(){
  floorPicker.value=String(next)
  if(!floorPicker.value)floorPicker.value='1'
 }
-function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);r.shadowMap.needsUpdate=true;previousFrame=undefined}
-buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();buildingPicker.blur()}
-floorPicker.onchange=()=>{if(inFloor)loadFloor();floorPicker.blur()}
-updateFloors()
+function updateFloorNote(){
+ const b=tour.choices[+buildingPicker.value],level=+floorPicker.value
+ const historical=b.historical||(b.historicalUses||{})[level]||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
+ floorNote.textContent='室內與樓梯為示意。'+(historical?'此樓層或用途依舊圖，現況待核對。':'')+' 走廊盡頭可上下樓；拖曳環顧。'
+}
+function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
+buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();else updateFloorNote();buildingPicker.blur()}
+floorPicker.onchange=()=>{if(inFloor)loadFloor();else updateFloorNote();floorPicker.blur()}
+updateFloors();updateFloorNote()
 document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();inFloor=true;document.body.classList.add('inside');keys={};loadFloor();document.querySelector('#enter-floor').blur()}
 document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
 

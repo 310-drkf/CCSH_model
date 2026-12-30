@@ -200,16 +200,18 @@ export function createFloorTour(buildings, scale) {
    for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
-  if(index===choices.length-1){
+  if(index===choices.length-1||(b.name==='信義樓'&&level===-1)){
    // Small signs identify the selected level without implying an actual plan.
    for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.48)
-   box(0,-.1,-roomDepth/2,length,.2,depth,floor)
+   const underground=b.name==='信義樓'
+   box(0,-.1,-roomDepth/2,length,.2,depth,underground?readingFloor:floor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
    ends(trim)
    for(const side of [1.6,-1.6-roomDepth]){
-    box(0,.6,side,length,1.2,.14,trim);barrier(0,side,length,.14)
+    box(0,underground?1.8:.6,side,length,underground?3.6:1.2,.14,underground?wall:trim);barrier(0,side,length,.14)
     for(let j=0;j<=count;j++){const xx=-length/2+j*span;box(xx,1.8,side,.25,3.6,.25,dark)}
    }
+   if(underground)for(let xx=-length/2+3;xx<length/2;xx+=5)box(xx,3.52,0,1,.04,.3,lamp)
    for(let j=0;j<count*2;j++){
     const xx=-length/2+(j+.5)*length/(count*2)
     box(xx,.015,mid,.05,.025,roomDepth-.7,wall)
