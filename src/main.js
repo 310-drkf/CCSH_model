@@ -966,13 +966,13 @@ for(const [x,z] of [...[-3,5,12,19].map(z=>[43,z]),...[-29,-20,-12,0,9,18,26,32]
  block(x,z,.62,.62);root(x,z)
  limb(new T.Vector3(x,0,z),new T.Vector3(x,6,z),.64)
  for(let j=0;j<6;j++){
- const a=j*2.4+x*.6,v=new T.Vector3(x+Math.cos(a)*(1.3+rand()*1.6),h+rand()*2.1,z+Math.sin(a)*2.1)
+ const a=j*2.4+x*.6,v=new T.Vector3(x+Math.cos(a)*(2+rand()*2.1),h+rand()*1.45,z+Math.sin(a)*(2.1+rand()*1.3))
  const split=new T.Vector3(x+(v.x-x)*.52,6.9+rand(),z+(v.z-z)*.53)
  limb(new T.Vector3(x,4+rand()*2,z),split,.31)
  limb(split,v,.22)
- const tip=v.clone().add(new T.Vector3(1.48*Math.sin(a),-1.15,-1.48*Math.cos(a)))
+ const tip=v.clone().add(new T.Vector3(1.7*Math.sin(a),-.9,-1.7*Math.cos(a)))
  limb(split,tip,.124);crown(tip.x,tip.y,tip.z,1.06)
- crown(v.x,v.y,v.z,1.75+rand()*.68)
+ crown(v.x,v.y,v.z,1.2+rand()*.38)
  }
 }
 // Open central axis to the library, with a smaller flowering tree by the pergola.
