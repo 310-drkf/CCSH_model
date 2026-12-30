@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.52
+# 家齊高中校園漫遊 v0.53
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.53 金屬表面
+
+參考[校方活動照片](https://www.ccsh.tn.edu.tw/album/event5-1.jpg)的不鏽鋼設備，為示意工作臺、風管及欄杆加入細微拉絲紋理；表面狀態並非實測。
 
 ## v0.52 實習教室照明
 

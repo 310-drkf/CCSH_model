@@ -64,6 +64,15 @@ export function createFloorTour(buildings, scale) {
  }
  const furnitureMap=new T.CanvasTexture(furnitureCanvas);furnitureMap.colorSpace=T.SRGBColorSpace;furnitureMap.anisotropy=4
  wood.map=furnitureMap;wood.bumpMap=furnitureMap;wood.bumpScale=.003
+ // Fine brushed-metal streaks are shared by the schematic worktops, ducts and rails.
+ const metalCanvas=document.createElement('canvas');metalCanvas.width=metalCanvas.height=256
+ const ma=metalCanvas.getContext('2d');ma.fillStyle='#f3f3f1';ma.fillRect(0,0,256,256)
+ for(let i=0;i<2200;i++){
+  const yy=Math.floor(grainRandom()*256),xx=grainRandom()*256
+  ma.fillStyle=i%2?'rgba(71,76,75,.045)':'rgba(255,255,255,.16)';ma.fillRect(xx,yy,12+grainRandom()*85,1)
+ }
+ const metalMap=new T.CanvasTexture(metalCanvas);metalMap.colorSpace=T.SRGBColorSpace;metalMap.anisotropy=4
+ steel.map=metalMap;steel.bumpMap=metalMap;steel.bumpScale=.002
  // Soft, procedural daylight and foliage keep unverified views illustrative.
  const view=document.createElement('canvas');view.width=512;view.height=256
  const va=view.getContext('2d'),gradient=va.createLinearGradient(0,0,0,256)
