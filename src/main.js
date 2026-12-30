@@ -604,10 +604,41 @@ for(const u of [8.66,9.2]){
  front(u,1.41,39.21,.46,1.19,.12,0xb5aaa2)
  front(u,1.41,39.29,.37,.89,.06,0xaa4840)
 }
-// Floor joints and geometric band seen through the open gates.
-front(0,.013,42.5,22,.014,15.4,0xb7aba0)
-for(let i=-13;i<=13;i++)front(.8*i,.022,42.5,.015,.004,15.38,0x847d76)
-for(let i=0;i<20;i++)front(0,.022,34.9+.8*i,22,.004,.015,0x847d76)
+// The supplied passage video shows level grey paving with broad joints.
+front(0,.013,39.5,22,.014,21.4,0xbcbdb6)
+for(let i=-13;i<=13;i++)front(.8*i,.022,39.5,.015,.004,21.38,0x847d76)
+for(let i=0;i<27;i++)front(0,.022,28.9+.8*i,22,.004,.015,0x847d76)
+// Freestanding notice board and surrounding clear routes, estimated from the video.
+const noticeX=gate+3.9,noticeZ=34.8
+box(noticeX,.12,noticeZ,5.2,.24,.8,0x302f30)
+box(noticeX,1.43,noticeZ+.18,5,1.55,.06,0x245c4b)
+for(let i=0;i<=5;i++)box(noticeX-2.5+i,1.48,noticeZ+.22,.035,1.62,.06,0xa39170)
+for(const y of [.65,2.23])box(noticeX,y,noticeZ+.22,5.1,.06,.08,0x655780)
+for(let i=0;i<4;i++){
+ const xx=noticeX-1.75+i*1.15
+ box(xx,1.47,noticeZ+.26,.53,.76,.02,[0xe0e0d8,0xc9ad7f,0xc6d0cb,0xd5d2c6][i])
+ for(let j=0;j<4;j++)box(xx,1.68-j*.11,noticeZ+.275,.32,.014,.012,0x7f8982)
+}
+for(let i=0;i<5;i++){
+ const xx=noticeX-2+i
+ box(xx,.27,noticeZ,.57,.06,.46,0xd2b573)
+ box(xx,2.65,noticeZ-.12,.055,1.1,.055,0x71618b)
+}
+block(noticeX,noticeZ,5.2,.8)
+// The video also shows a round table and light chairs beside the passage wall.
+const passageTableX=gate+7.4,passageTableZ=45.2,passageRound=new T.CylinderGeometry(1,1,1,24)
+box(passageTableX,.75,passageTableZ,.66,.07,.66,0x4f625b,passageRound)
+box(passageTableX,.36,passageTableZ,.07,.72,.07,0x52645d)
+block(passageTableX,passageTableZ,1.32,1.32)
+for(let i=0;i<5;i++){
+ const a=i*Math.PI*2/5,cx=passageTableX+Math.sin(a)*1.18,cz=passageTableZ+Math.cos(a)*1.18
+ box(cx,.45,cz,.48,.06,.46,0xaca99c)
+ box(cx,.74,cz,.48,.52,.055,0xa7a497)
+ const chair=batches.get(cube).at(-1)[0]
+ chair.makeRotationY(a).scale(new T.Vector3(.48,.52,.055)).setPosition(cx+Math.sin(a)*.2,.74,cz+Math.cos(a)*.2)
+ for(const dx of [-.18,.18])for(const dz of [-.16,.16])box(cx+dx,.22,cz+dz,.035,.44,.035,0x56645d)
+ block(cx,cz,.48,.46)
+}
 front(0,.036,59.4,18,.024,2.18,0x8e7968)
 for(let i=-9;i<9;i++){
  const z=59.4+(i%2?.43:-.43)
@@ -972,28 +1003,6 @@ ma.fillStyle='#f0e8d0';ma.fillRect(0,360,512,24)
 const muralMap=new T.CanvasTexture(muralCanvas);muralMap.colorSpace=T.SRGBColorSpace
 const mural=new T.Mesh(new T.PlaneGeometry(4.1,3.05),new T.MeshBasicMaterial({map:muralMap}))
 mural.position.set(activityX,7.35,activityZ-.15);scene.add(mural)
-for(let i=0;i<6;i++){
- box(2,.15*(i+1)+.005,28.67+i*.32,23,.011,.045,0xccc8bf)
- box(2,.15*(i+1)+.005,34.69-i*.32,17,.011,.045,0xccc8bf)
- terrace(2,28.8+i*.32,23,.32,.15*(i+1),0x918c85)
- terrace(2,34.56-i*.32,17,.32,.15*(i+1),0x918c85)
-}
-terrace(2,31.68,23,2.24,.90,0xb2aba2)
-for(let i=0;i<22;i++)box(-9+i,.905,31.68,.012,.011,3.81,0x857c72)
-// Sports photos: raised side wall beside the stair. Panel spacing estimated.
-box(-5.7,.58,29.16,7.6,1.16,1.08,0xa39e99)
-box(-5.7,1.38,29.16,7.6,.44,1.08,0x914e37)
-box(-5.7,1.62,29.16,7.68,.065,1.15,0xc3ab94)
-block(-5.7,29.16,7.6,1.08)
-for(let j=0;j<8;j++){
- const u=-9.025+j*.95
- box(u,.24,28.59,.81,.19,.065,0x554f4c)
- box(u,1.38,28.61,.012,.43,.022,0x70402f)
-}
-for(let j=0;j<6;j++){
- const h=.15*(j+1)
- for(let i=0;i<9;i++)box(-1.85+i*1.7,h+.002,28.8+j*.32,.012,.004,.27,0x706d69)
-}
 // The library faces south-west. Coordinates along the facade and out towards the court.
 const L=Math.SQRT1_2,libraryX=43.25,libraryZ=-24.25
 const plazaSurface=[]
