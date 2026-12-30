@@ -22,6 +22,7 @@ function label(text,x,y,z,width){
 // Roof bounds picked on the 850 × 700 north-up Esri reference, approximate metres.
 import campus from '../data/campus.json'
 import buildings from '../data/buildings/roofs.json'
+import {createFloorTour} from './floor-tour.js'
 const {metersPerPixel:scale,originPixel:[originX,originZ]}=campus
 const X=u=>(u-originX)*scale,Z=v=>(v-originZ)*scale
 const stone=0xb3aa99,light=0xd8d2c2,metal=0x777363
@@ -1038,7 +1039,7 @@ const views=[
  ['南側直道 · 朝西',36,25,Math.PI/2,-.14,5.8],
  ['東彎 · 俯看分道',12,-8,-2.32,-.86,28],
  ['西彎 · 俯看分道',-14,-8,2.32,-.86,28]]
-const picker=document.querySelector('select')
+const picker=document.querySelector('#view-picker')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
@@ -1058,6 +1059,22 @@ for(const [g,items] of batches){
 }
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
+const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
+let inFloor=false
+for(const [i,b] of tour.choices.entries())buildingPicker.add(new Option(b.name,i))
+function updateFloors(){
+ const count=tour.choices[+buildingPicker.value].floors,previous=+floorPicker.value||1
+ floorPicker.replaceChildren()
+ for(let i=1;i<=count;i++)floorPicker.add(new Option(i+' 樓',i))
+ floorPicker.value=String(Math.min(previous,count))
+}
+function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);previousFrame=undefined}
+buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();buildingPicker.blur()}
+floorPicker.onchange=()=>{if(inFloor)loadFloor();floorPicker.blur()}
+updateFloors()
+document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();inFloor=true;document.body.classList.add('inside');keys={};loadFloor();document.querySelector('#enter-floor').blur()}
+document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
+
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,drag,keys={}
 const overhead=new T.OrthographicCamera(-1,1,1,-1,.1,500)
 const labels=document.querySelector('#names')
@@ -1072,11 +1089,11 @@ let tilted=false
 angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'切換斜視'}
 function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
-document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=()=>{
+document.querySelectorAll('footer button:not(#mode):not(#exit-floor)').forEach((b,i)=>b.onclick=()=>{
  lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
-onkeydown=e=>{keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
+onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
 for(const b of document.querySelectorAll('#pad button')){
@@ -1086,7 +1103,8 @@ for(const b of document.querySelectorAll('#pad button')){
 const el=r.domElement
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
 el.onlostpointercapture=()=>drag=null
-el.onpointermove=e=>{if(drag&&!topView){
+el.onpointermove=e=>{if(drag&&inFloor){tour.turn(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];previousFrame=undefined}
+ else if(drag&&!topView){
  yaw-=(e.clientX-drag[0])*.005;pitch=T.MathUtils.clamp(pitch-(e.clientY-drag[1])*.005,-1.3,1.3);drag=[e.clientX,e.clientY]}}
 function free(u,v){return Math.abs(u)<98&&v>-79&&v<81&&!walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)}
 let last=performance.now(),previousFrame
@@ -1095,6 +1113,7 @@ function frame(now){
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
+ if(inFloor){if(f||s)tour.move(f,s,speed);tour.render(r);requestAnimationFrame(frame);return}
  const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state

@@ -1,0 +1,81 @@
+import * as T from 'three'
+
+// The reference material confirms floor counts, not room plans. This is a
+// deliberately generic, separate walkthrough rather than a surveyed interior.
+export function createFloorTour(buildings, scale) {
+ const scene=new T.Scene()
+ scene.background=new T.Color(0xc8dfe5)
+ scene.add(new T.HemisphereLight(0xeaf6ff,0x8d8875,2.15))
+ const sun=new T.DirectionalLight(0xfff0d7,2);sun.position.set(-15,25,10);scene.add(sun)
+ const camera=new T.PerspectiveCamera(69,1,.06,300)
+ const choices=[...buildings,{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
+ let group, limits, barriers=[],x=0,z=0,yaw=-Math.PI/2,pitch=0
+ const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
+ const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5)
+ const geo=new T.BoxGeometry()
+ function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
+ function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
+ function create(index,level){
+  if(group){scene.remove(group);group.clear()}
+  group=new T.Group();scene.add(group);barriers=[]
+  const b=choices[index], [l,t,r,e]=b.boundsPx
+  const length=T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
+  const depth=T.MathUtils.clamp(Math.min(r-l,e-t)*scale,9,17)
+  const count=Math.max(2,Math.round(length/7)),span=length/count
+  const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
+  limits={length,depth}
+  if(index===choices.length-1){
+   box(0,-.1,-roomDepth/2,length,.2,depth,floor)
+   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.2,3.6,depth,trim);barrier(edge*length/2,-roomDepth/2,.2,depth)}
+   for(const side of [1.6,-1.6-roomDepth]){
+    box(0,.6,side,length,1.2,.14,trim);barrier(0,side,length,.14)
+    for(let j=0;j<=count;j++){const xx=-length/2+j*span;box(xx,1.8,side,.25,3.6,.25,dark)}
+   }
+   for(let j=0;j<count*2;j++){
+    const xx=-length/2+(j+.5)*length/(count*2)
+    box(xx,.015,mid,.05,.025,roomDepth-.7,wall)
+   }
+   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
+  }
+  box(0,-.1,-roomDepth/2,length,.2,depth,floor)
+  box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+  box(0,.04,0,length,.035,3.2,trim)
+  // Outer walls and interior room partitions, with doors left open.
+  box(0,1.8,1.6,length,3.6,.16,wall);barrier(0,1.6,length,.16)
+  for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.16,3.6,depth,wall);barrier(edge*length/2,-roomDepth/2,.16,depth)}
+  for(let j=0;j<count;j++){
+   const cx=-length/2+span*(j+.5),doorWidth=Math.min(1.6,span*.28),doorX=cx-span*.28
+   // Hall wall consists of two pieces around each open doorway.
+   const left=cx-span/2,right=cx+span/2
+   for(const [a,bx] of [[left,doorX-doorWidth/2],[doorX+doorWidth/2,right]]){
+    if(bx>a){box((a+bx)/2,1.8,-1.6,bx-a,3.6,.14,wall);barrier((a+bx)/2,-1.6,bx-a,.14)}
+   }
+   box(doorX,2.95,-1.6,doorWidth,1.3,.14,wall)
+   box(doorX-doorWidth/2,1.15,-1.59,.08,2.3,.2,wood)
+   box(doorX+doorWidth/2,1.15,-1.59,.08,2.3,.2,wood)
+   if(j){const px=left;box(px,1.8,mid,.14,3.6,roomDepth,wall);barrier(px,mid,.14,roomDepth)}
+   const outer=-1.6-roomDepth
+   box(cx,.55,outer,span,1.1,.16,wall);box(cx,3.18,outer,span,.84,.16,wall)
+   for(const dx of [-.5,0,.5])box(cx+dx*span,2.1,outer,.12,2.05,.2,trim)
+   for(const dx of [-.25,.25]){const pane=box(cx+dx*span,2.1,outer,span*.48,1.9,.05,sky);pane.material=sky}
+   box(cx,2.05,outer,span,.08,.2,trim)
+   // A few fixtures suggest scale without presenting room use as fact.
+   box(cx,2.48,-1.68,Math.min(2.3,span*.48),.45,.04,accent)
+   box(cx,2.95,mid,1.1,.045,.32,wall)
+   for(const dx of [-.24,.24])for(const dz of [-.25,.25]){
+    const tx=cx+dx*span,tz=mid+dz*roomDepth
+    box(tx,.73,tz,1.1,.09,.55,wood);box(tx,.35,tz,.07,.7,.07,dark)
+   }
+  }
+  // Horizontal bands and a sill bring the corridor closer to school photos.
+  box(0,.95,1.48,length,.13,.09,accent)
+  for(let j=0;j<count;j++)box(-length/2+span*(j+.5),2.8,1.47,Math.min(1.4,span*.4),.5,.06,sky)
+  x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0
+ }
+ function free(a,b){return Math.abs(a)<limits.length/2-.3&&b<1.3&&b>-(limits.depth-1.6)+.3&&!barriers.some(([cx,cz,hw,hd])=>Math.abs(a-cx)<hw&&Math.abs(b-cz)<hd)}
+ function move(f,s,speed){const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw));if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz}
+ function turn(dx,dy){yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.3,1.3)}
+ function render(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65,z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
+ return {choices,create,move,turn,render,get position(){return [x,z]}}
+}
