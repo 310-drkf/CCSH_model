@@ -1222,9 +1222,10 @@ function updateFloors(){
 }
 function updateFloorNote(){
  const b=tour.choices[+buildingPicker.value],level=+floorPicker.value
- const historical=b.historical||(b.historicalUses||{})[level]||(b.facilityUses||{})[level]||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
+ const usage=(b.historicalUses||{})[level],facility=(b.facilityUses||{})[level]
+ const historical=b.historical||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
  const use115=(b.uses115||{})[level]
- floorNote.textContent='室內與樓梯為示意。'+(historical?'此樓層或用途依舊圖／場館資料，現況待核對。':'')+(use115?'115 學年度圖標示'+use115+'；房間位置為示意。':'')+' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。'
+ floorNote.textContent='室內與樓梯為示意。'+(facility?'場館資料標示'+facility+'；現況待核對。':usage?'舊圖標示'+usage+'；現況待核對。':historical?'此樓層依舊圖，現況待核對。':'')+(use115?'115 學年度圖標示'+use115+'；房間位置為示意。':'')+' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。'
 }
 function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
 buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();else updateFloorNote();buildingPicker.blur()}

@@ -23,12 +23,12 @@ const {pathToFileURL}=require('node:url')
   for(const [level,use] of Object.entries(b.facilityUses||{})){
    assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),new RegExp(use+'・場館資料'))
    await page.locator('#floor-picker').selectOption(level)
-   assert.match(await page.locator('#floor-note').textContent(),/場館資料/)
+   assert.ok((await page.locator('#floor-note').textContent()).includes('場館資料標示'+use))
   }
   for(const [level,use] of Object.entries(b.historicalUses||{})){
    assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),new RegExp(use+'・舊圖'))
    await page.locator('#floor-picker').selectOption(level)
-   assert.match(await page.locator('#floor-note').textContent(),/舊圖/)
+   assert.ok((await page.locator('#floor-note').textContent()).includes('舊圖標示'+use))
   }
   for(const [level,use] of Object.entries(b.uses115||{})){
    await page.locator('#floor-picker').selectOption(level)
@@ -92,6 +92,10 @@ const {pathToFileURL}=require('node:url')
  await mobile.mouse.down();await mobile.waitForTimeout(500);await mobile.mouse.up()
  const mobileAfter=await mobile.locator('body > canvas').last().screenshot()
  assert.notDeepEqual(mobileBefore,mobileAfter,'mobile control should move in the floor tour')
+ await mobile.locator('#building-picker').selectOption('0')
+ await mobile.locator('#floor-picker').selectOption('2')
+ assert.match(await mobile.locator('#floor-note').textContent(),/舊圖標示K 書教室/)
+ assert.ok((await mobile.locator('#floor-panel').boundingBox()).y+(await mobile.locator('#floor-panel').boundingBox()).height<568,'historical-use note should fit on the narrow screen')
  await mobile.locator('#exit-floor').click()
  assert.equal(await mobile.locator('body').evaluate(e=>e.classList.contains('inside')),false)
  await mobile.close()

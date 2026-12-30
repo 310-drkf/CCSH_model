@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.56
+# 家齊高中校園漫遊 v0.57
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.57 歷史樓層用途
+
+依[校方舊圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)，補充教資中心、印染大樓及科實樓部分樓層的歷史用途。完整用途也顯示在提示文字中；目前用途和室內位置仍待核對。
 
 ## v0.56 樓層用途提示
 
