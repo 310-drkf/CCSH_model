@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.51
+# 家齊高中校園漫遊 v0.52
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.52 實習教室照明
+
+參考[校方活動照片](https://www.ccsh.tn.edu.tw/album/event5-1.jpg)的明亮室內照明，為烹飪教室示意加入柔和補光；光線和設備位置仍非現場測量。
 
 ## v0.51 操場草地
 

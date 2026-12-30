@@ -375,6 +375,8 @@ export function createFloorTour(buildings, scale) {
    ends(kitchenWall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,kitchenWall);barrier(0,side,length,.16)}
    for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.2,-6.2,-10.5])box(xx,3.53,zz,1.15,.04,.35,lamp)
+   // Diffuse fill approximates the many ceiling lights visible in the reference photo.
+   group.add(new T.AmbientLight(0xfff6e7,.45))
    // Stainless worktops, ducts and stationary fans echo a public school activity image.
    for(const zz of [-5,-10])box(0,3.35,zz,length-2,.35,.75,steel)
    for(let xx=-length/2+4;xx<length/2-2;xx+=7)for(const zz of [-2.8,-7.5]){
