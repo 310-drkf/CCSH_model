@@ -19,7 +19,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   for(const [i,b] of floorTest.choices.entries()){
    if(i===floorTest.choices.length-1||b.kind==='tower')continue // Neither has classrooms.
    for(const level of [1,...Array.from({length:b.basements||0},(_,n)=>-n-1)]){
-    if(b.name==='信義樓'&&level===-1)continue // Historical parking has no classrooms.
+    if((b.name==='信義樓'&&level===-1)||(b.name==='科實樓'&&level===1))continue // Distinct historical-use scenes.
     building.value=String(i);building.dispatchEvent(new Event('change'))
     floor.value=String(level);floor.dispatchEvent(new Event('change'))
     tick(time+=76);key('KeyW','keydown');tick(time+=76)

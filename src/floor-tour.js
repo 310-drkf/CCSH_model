@@ -17,6 +17,7 @@ export function createFloorTour(buildings, scale) {
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
  const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
  const hallWood=mat(0xc49a69), seat=mat(0x855751), curtain=mat(0x8b666a), readingFloor=mat(0xaaa99f)
+ const steel=new T.MeshStandardMaterial({color:0xc3cfca,metalness:.12,roughness:.42}),cooktop=mat(0x424e50)
  const bookColors=[0x5c7880,0x9b7467,0x6d806a,0xc2a77b,0x7b6c70,0xc5bdb1].map(mat)
  const lamp=new T.MeshStandardMaterial({color:0xfff4dd,emissive:0xf5e4c2,emissiveIntensity:.55,roughness:.65})
  const tileCanvas=document.createElement('canvas');tileCanvas.width=tileCanvas.height=512
@@ -73,7 +74,7 @@ export function createFloorTour(buildings, scale) {
   for(let j=0;j<10;j++){const yy=y+3+(j*7)%25;wa.fillStyle='rgba(92,62,39,.055)';wa.fillRect((j*91+row*43)%512,yy,75,1)}
  }
  const woodMap=new T.CanvasTexture(planks);woodMap.colorSpace=T.SRGBColorSpace;woodMap.wrapS=woodMap.wrapT=T.RepeatWrapping;woodMap.repeat.set(8,4);hallWood.map=woodMap;hallWood.color.set(0xffffff)
- const geo=new T.BoxGeometry()
+ const geo=new T.BoxGeometry(),hoodGeo=new T.CylinderGeometry(.5,.7,1,4).rotateY(Math.PI/4)
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=(m===wood&&y<=1.1)||(m===dark&&y<=1.2&&h<1)||m===seat;group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
@@ -88,7 +89,7 @@ export function createFloorTour(buildings, scale) {
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
   function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
   const length=b.kind==='tower'?7:T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
-  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&level===2
+  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&level===2,cookingRoom=b.name==='科實樓'&&level===1
   const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,specialHall?20:9,specialHall?32:readingRoom?23:17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
@@ -204,6 +205,37 @@ export function createFloorTour(buildings, scale) {
     box(xx,.74,zz,2.1,.1,1,wood);box(xx,.009,zz,2.15,.008,1.05,contact)
     for(const sx of [-1,1])for(const sz of [-1,1])box(xx+sx*.85,.35,zz+sz*.35,.06,.7,.06,dark)
     barrier(xx,zz,2.1,1)
+   }
+   for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
+   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
+  }
+  if(cookingRoom){
+   // Archived plan labels cooking classrooms; this is an illustrative shared space.
+   box(0,-.1,-roomDepth/2,length,.2,depth,floor)
+   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   ends(wall)
+   for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
+   for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.2,-6.2,-10.5])box(xx,3.53,zz,1.15,.04,.35,lamp)
+   // Stainless worktops, ducts and stationary fans echo a public school activity image.
+   for(const zz of [-5,-10])box(0,3.35,zz,length-2,.35,.75,steel)
+   for(let xx=-length/2+4;xx<length/2-2;xx+=7)for(const zz of [-2.8,-7.5]){
+    box(xx,3.34,zz,.16,.25,.16,dark)
+    for(let blade=0;blade<4;blade++){
+     const angle=blade*Math.PI/2,fan=box(xx+Math.cos(angle)*.48,3.22,zz+Math.sin(angle)*.48,.85,.025,.12,dark)
+     fan.rotation.y=-angle
+    }
+   }
+   for(let xx=-length/2+6;xx<length/2-2;xx+=6)for(const zz of [-5,-10]){
+    box(xx,.43,zz,3.8,.86,1.35,steel);box(xx,.89,zz,3.9,.07,1.45,steel)
+    for(const dx of [-1.38,-.46,.46,1.38])box(xx+dx,.43,zz+.68,.025,.74,.02,cooktop)
+    box(xx,.91,zz+.58,3.7,.015,.025,wall)
+    box(xx-.95,.94,zz,1.3,.025,.82,cooktop)
+    for(const dx of [-1.25,-.7]){box(xx+dx,.96,zz,.38,.035,.38,dark);box(xx+dx,.98,zz,.24,.02,.24,steel)}
+    box(xx+1,.94,zz,1,.025,.72,cooktop);box(xx+1,.965,zz,.8,.025,.53,steel)
+    box(xx+1.3,1.13,zz-.48,.05,.35,.05,steel);box(xx+1.12,1.3,zz-.48,.4,.05,.05,steel)
+    const hood=new T.Mesh(hoodGeo,steel);hood.position.set(xx,2.75,zz);hood.scale.set(3.9,.45,1.55);hood.receiveShadow=true;group.add(hood)
+    box(xx,3.3,zz,1.15,.75,.75,steel)
+    box(xx,.009,zz,4,.008,1.55,contact);barrier(xx,zz,3.9,1.45)
    }
    for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return

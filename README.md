@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.36
+# 家齊高中校園漫遊 v0.37
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.37 科實樓烹飪教室示意
+
+[校方舊版平面圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)將科實樓一樓標為中餐教室，故加入工作臺、爐具與排煙設備示意，選單標示舊圖來源。[校方活動照片](https://www.ccsh.tn.edu.tw/album/event5-1.jpg)提供不鏽鋼設備與通風構件的外觀參考，但照片所在樓層未確認；設備數量、配置和現況均待核對。
 
 ## v0.36 信義樓 B1 示意
 

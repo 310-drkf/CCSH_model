@@ -124,6 +124,9 @@
       351
     ],
     "floors": 4,
-    "basements": 1
+    "basements": 1,
+    "historicalUses": {
+      "1": "中餐教室"
+    }
   }
 ]
