@@ -26,12 +26,21 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
    for(let i=0;i<300;i++){step();max=Math.max(max,Math.abs(floorTest.elevation()))}
    key('KeyW','keyup');return {floor:+floor.value,max,state:floorTest.sample()}
   }
+  const vehicle=(level)=>{
+   enter(1,level);key('KeyW','keydown');for(let i=0;i<25;i++)step();key('KeyW','keyup')
+   floorTest.turn(-Math.PI/(2*.005),0)
+   key('KeyW','keydown');for(let i=0;i<40;i++)step();const stopped=floorTest.sample()
+   for(let i=0;i<8;i++)step();const blocked=floorTest.sample();key('KeyW','keyup')
+   key('KeyS','keydown');for(let i=0;i<30;i++)step();key('KeyS','keyup')
+   return {stopped,blocked,back:floorTest.sample()}
+  }
   enter(0,1);const up=walk(1)
   floorTest.turn(-Math.PI/.005,0)
   key('KeyW','keydown');for(let i=0;i<40;i++)step();key('KeyW','keyup')
   const down=+floor.value
   enter(1,-2);const basement=walk(1)
   enter(5,-1);const garage=walk(1)
+  enter(2,-1);const eastGarage=walk(1)
   enter(3,5);const historical=walk(1)
   enter(4,2);const auditorium=walk(1)
   enter(6,2);const reading=walk(1)
@@ -40,12 +49,14 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   enter(11,1);const parking=walk(1)
   enter(0,4);const top=walk(1)
   enter(1,-2);const bottom=walk(-1)
-  return {up,down,basement,garage,historical,auditorium,reading,cooking,tower,parking,top,bottom}
+  const car=vehicle(-2),scooter=vehicle(-1)
+  return {up,down,basement,garage,eastGarage,historical,auditorium,reading,cooking,tower,parking,top,bottom,car,scooter}
  })
  assert.equal(results.up.floor,2);assert.ok(results.up.max>2.5,'camera ascends the steps')
  assert.equal(results.down,1,'can descend to the previous floor')
  assert.equal(results.basement.floor,-1,'B2 ascends to B1')
  assert.equal(results.garage.floor,1,'historical garage stairs reach the ground floor')
+ assert.equal(results.eastGarage.floor,1,'east basement stairs reach the ground floor')
  assert.equal(results.historical.floor,6,'historical upper floor is reachable')
  assert.equal(results.auditorium.floor,3,'auditorium stairs reach the next level')
  assert.equal(results.reading.floor,3,'reading room stairs reach the next level')
@@ -54,5 +65,10 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  assert.equal(results.parking.floor,2,'parking stairs reach the next level')
  assert.equal(results.top.floor,4,'top floor blocks further ascent')
  assert.equal(results.bottom.floor,-2,'bottom floor blocks further descent')
+ for(const vehicle of [results.car,results.scooter]){
+  assert.ok(vehicle.stopped[1]<-4,'can enter the parking area')
+  assert.equal(vehicle.stopped[1],vehicle.blocked[1],'vehicle blocks movement')
+  assert.ok(vehicle.back[1]>-.2,'can return from the vehicle')
+ }
  console.log('Stairs, basements, tower, parking and boundaries passed')
 }finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1})

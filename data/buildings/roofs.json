@@ -21,7 +21,11 @@
     "basements": 2,
     "historicalBasements": [
       2
-    ]
+    ],
+    "historicalUses": {
+      "-1": "機車停放",
+      "-2": "汽車停放"
+    }
   },
   {
     "name": "忠孝樓·東棟",
@@ -36,7 +40,11 @@
     "historicalBasements": [
       1,
       2
-    ]
+    ],
+    "historicalUses": {
+      "-1": "機車停放",
+      "-2": "汽車停放"
+    }
   },
   {
     "name": "雁翔樓",

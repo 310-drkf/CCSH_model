@@ -17,6 +17,8 @@ export function createFloorTour(buildings, scale) {
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
  const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
  const hallWood=mat(0xc49a69), seat=mat(0x855751), curtain=mat(0x8b666a), readingFloor=mat(0xaaa99f)
+ const garageFloor=mat(0xa6aaa5), safety=mat(0xd9bd65), rubber=mat(0x303738), vehicleGlass=mat(0x6f888b), lampGlass=mat(0xe8e3c4)
+ const vehicleColors=[0xb5c0bc,0x718d93,0x9d7771,0x89948a].map(mat)
  const steel=new T.MeshStandardMaterial({color:0xc3cfca,metalness:.12,roughness:.42}),cooktop=mat(0x424e50)
  const bookColors=[0x5c7880,0x9b7467,0x6d806a,0xc2a77b,0x7b6c70,0xc5bdb1].map(mat)
  const lamp=new T.MeshStandardMaterial({color:0xfff4dd,emissive:0xf5e4c2,emissiveIntensity:.55,roughness:.65})
@@ -90,7 +92,11 @@ export function createFloorTour(buildings, scale) {
    vMapUv=kitchenUV/2.4;
    vBumpMapUv=vMapUv;
   #endif`)}
- const geo=new T.BoxGeometry(),hoodGeo=new T.CylinderGeometry(.5,.7,1,4).rotateY(Math.PI/4)
+ const geo=new T.BoxGeometry(),hoodGeo=new T.CylinderGeometry(.5,.7,1,4).rotateY(Math.PI/4),wheelGeo=new T.CylinderGeometry(.31,.31,.18,12).rotateZ(Math.PI/2)
+ const profile=new T.Shape();profile.moveTo(-2,.38);profile.lineTo(-1.92,.78);profile.lineTo(-1.18,.91);profile.lineTo(-.68,1.34);profile.lineTo(.72,1.34);profile.lineTo(1.25,.91);profile.lineTo(1.92,.77);profile.lineTo(2,.38);profile.closePath()
+ const carGeo=new T.ExtrudeGeometry(profile,{depth:1.7,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:1}).rotateY(Math.PI/2)
+ const glazing=new T.Shape();glazing.moveTo(-.99,.92);glazing.lineTo(-.63,1.27);glazing.lineTo(.66,1.27);glazing.lineTo(1.02,.92);glazing.closePath()
+ const carGlassGeo=new T.ExtrudeGeometry(glazing,{depth:.025,bevelEnabled:false}).rotateY(Math.PI/2)
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=(m===wood&&y<=1.1)||(m===dark&&y<=1.2&&h<1)||m===seat;group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
@@ -256,21 +262,47 @@ export function createFloorTour(buildings, scale) {
    for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
-  if(index===choices.length-1||(b.name==='信義樓'&&level===-1)){
+  if(index===choices.length-1||(level<0&&(b.name==='信義樓'||b.name.startsWith('忠孝樓')))){
    // Small signs identify the selected level without implying an actual plan.
    for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.48)
-   const underground=b.name==='信義樓'
-   box(0,-.1,-roomDepth/2,length,.2,depth,underground?readingFloor:floor)
+   const underground=level<0
+   box(0,-.1,-roomDepth/2,length,.2,depth,underground?garageFloor:floor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
    ends(trim)
    for(const side of [1.6,-1.6-roomDepth]){
     box(0,underground?1.8:.6,side,length,underground?3.6:1.2,.14,underground?wall:trim);barrier(0,side,length,.14)
-    for(let j=0;j<=count;j++){const xx=-length/2+j*span;box(xx,1.8,side,.25,3.6,.25,dark)}
+    for(let j=0;j<=count;j++){const xx=-length/2+j*span;box(xx,1.8,side,.25,3.6,.25,dark);if(underground)box(xx,.45,side,.28,.12,.28,safety)}
    }
-   if(underground)for(let xx=-length/2+3;xx<length/2;xx+=5)box(xx,3.52,0,1,.04,.3,lamp)
-   for(let j=0;j<count*2;j++){
-    const xx=-length/2+(j+.5)*length/(count*2)
+   if(underground){for(let xx=-length/2+3;xx<length/2;xx+=5)box(xx,3.52,0,1,.04,.3,lamp);box(0,3.4,mid,length-1,.2,.4,steel)}
+   const spaces=underground?Math.max(2,Math.floor(length/(level===-2?2.7:1.1))):count*2
+   for(let j=0;j<spaces;j++){
+    const xx=-length/2+(j+.5)*length/spaces
     box(xx,.015,mid,.05,.025,roomDepth-.7,wall)
+   }
+   if(underground){
+    function wheel(wx,wz,scale=1){const o=new T.Mesh(wheelGeo,rubber);o.position.set(wx,.31*scale,wz);o.scale.setScalar(scale);o.castShadow=true;group.add(o)}
+    function car(cx,cz,color){
+     const shell=new T.Mesh(carGeo,vehicleColors[color%vehicleColors.length]);shell.position.set(cx-.85,0,cz);shell.receiveShadow=true;group.add(shell)
+     for(const dx of [-.88,.855]){const window=new T.Mesh(carGlassGeo,vehicleGlass);window.position.set(cx+dx,0,cz);group.add(window)}
+     box(cx,.71,cz+1.94,1.4,.12,.08,lampGlass)
+     box(cx,.71,cz-1.94,1.4,.1,.08,curtain)
+     box(cx,.009,cz,1.9,.008,4.2,contact)
+     for(const dx of [-.84,.84])for(const dz of [-1.28,1.28])wheel(cx+dx,cz+dz)
+     barrier(cx,cz,1.85,4.15)
+    }
+    function scooter(cx,cz,color){
+     for(const dz of [-.65,.65])wheel(cx,cz+dz,.72)
+     box(cx,.58,cz,.48,.38,1.22,vehicleColors[color%vehicleColors.length])
+     box(cx,.88,cz+.06,.4,.12,.58,dark)
+     box(cx,.94,cz-.58,.08,.8,.08,steel);box(cx,1.31,cz-.58,.63,.06,.06,dark)
+     box(cx,.01,cz,.65,.008,1.65,contact);barrier(cx,cz,.6,1.65)
+    }
+    const n=Math.min(5,Math.max(1,Math.floor((length-8)/10)))
+    for(let i=0;i<n;i++){
+     const xx=-length/2+(i+1)*length/(n+1)
+     if(level===-2)car(xx,mid,i)
+     else scooter(xx,mid,i)
+    }
    }
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }

@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.37
+# 家齊高中校園漫遊 v0.38
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.38 忠孝樓地下停車示意
+
+依[校方舊圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)將忠孝樓地下 B1、B2 分別呈現機車及汽車停放示意，加入車輛、柱位、照明及停車線。位置、格數、車輛數量與現況均非實測；用途標示保留舊圖註記。
 
 ## v0.37 科實樓烹飪教室示意
 
