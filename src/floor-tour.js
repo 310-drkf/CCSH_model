@@ -13,7 +13,8 @@ export function createFloorTour(buildings, scale) {
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
  const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
- const hallWood=mat(0xc49a69), seat=mat(0x855751), curtain=mat(0x8b666a)
+ const hallWood=mat(0xc49a69), seat=mat(0x855751), curtain=mat(0x8b666a), readingFloor=mat(0xaaa99f)
+ const bookColors=[0x5c7880,0x9b7467,0x6d806a,0xc2a77b,0x7b6c70,0xc5bdb1].map(mat)
  const lamp=new T.MeshStandardMaterial({color:0xfff4dd,emissive:0xf5e4c2,emissiveIntensity:.55,roughness:.65})
  const tileCanvas=document.createElement('canvas');tileCanvas.width=tileCanvas.height=512
  const tileCtx=tileCanvas.getContext('2d');tileCtx.fillStyle='#dedbd1';tileCtx.fillRect(0,0,512,512)
@@ -22,7 +23,7 @@ export function createFloorTour(buildings, scale) {
   tileCtx.fillRect(col*64+1,row*64+1,62,62)
  }
  const floorMap=new T.CanvasTexture(tileCanvas);floorMap.colorSpace=T.SRGBColorSpace
- floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(10,4);floor.map=floorMap;floor.color.set(0xffffff)
+ floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(10,4);floor.map=floorMap;floor.color.set(0xffffff);readingFloor.map=floorMap
  // Soft, procedural daylight and foliage keep unverified views illustrative.
  const view=document.createElement('canvas');view.width=512;view.height=256
  const va=view.getContext('2d'),gradient=va.createLinearGradient(0,0,0,256)
@@ -45,6 +46,13 @@ export function createFloorTour(buildings, scale) {
  const pa=plaster.getContext('2d');pa.fillStyle='#efede5';pa.fillRect(0,0,128,128)
  for(let i=0;i<900;i++){const x=(i*47)%128,y=(i*71+Math.floor(i/128)*17)%128;pa.fillStyle=i%3?'rgba(115,112,100,.035)':'rgba(255,255,255,.12)';pa.fillRect(x,y,1,1)}
  const wallMap=new T.CanvasTexture(plaster);wallMap.colorSpace=T.SRGBColorSpace;wallMap.wrapS=wallMap.wrapT=T.RepeatWrapping;wallMap.repeat.set(2,2);wall.map=wallMap
+ const bookCanvas=document.createElement('canvas');bookCanvas.width=128;bookCanvas.height=256
+ const ba=bookCanvas.getContext('2d');ba.fillStyle='#f0eee7';ba.fillRect(0,0,128,256)
+ ba.fillStyle='rgba(30,30,25,.14)';ba.fillRect(0,0,7,256);ba.fillRect(119,0,9,256)
+ for(const y of [35,43,187,195]){ba.fillStyle='rgba(255,255,245,.48)';ba.fillRect(15,y,98,3)}
+ for(let j=0;j<5;j++){ba.fillStyle='rgba(245,240,220,.35)';ba.fillRect(25,70+j*8,78-(j%2)*20,2)}
+ const bookMap=new T.CanvasTexture(bookCanvas);bookMap.colorSpace=T.SRGBColorSpace
+ for(const material of bookColors)material.map=bookMap
  const planks=document.createElement('canvas');planks.width=planks.height=512
  const wa=planks.getContext('2d');wa.fillStyle='#cca97c';wa.fillRect(0,0,512,512)
  for(let row=0;row<16;row++){
@@ -58,7 +66,7 @@ export function createFloorTour(buildings, scale) {
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
-  if(group){scene.remove(group);group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[]}
+  if(group){scene.remove(group);group.traverse(object=>{if(object.isInstancedMesh)object.dispose()});group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[]}
   group=new T.Group();scene.add(group);barriers=[]
   const b=choices[index], [l,t,r,e]=b.boundsPx
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=192
@@ -69,7 +77,8 @@ export function createFloorTour(buildings, scale) {
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
   function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
   const length=b.kind==='tower'?7:T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
-  const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,b.name==='四維樓'&&level===2?20:9,b.name==='四維樓'&&level===2?32:17)
+  const specialHall=b.name==='四維樓'&&level===2,readingRoom=b.name==='教資館'&&level===2
+  const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,specialHall?20:9,specialHall?32:readingRoom?23:17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
   limits={length,depth}
@@ -123,7 +132,7 @@ export function createFloorTour(buildings, scale) {
    sign(0,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
-  if(b.name==='四維樓'&&level===2){
+  if(specialHall){
    // The archived school map names a second-floor auditorium. Geometry is schematic.
    box(0,-.1,-roomDepth/2,length,.2,depth,hallWood)
    box(0,5.6,-roomDepth/2,length,.2,depth,wall)
@@ -148,6 +157,40 @@ export function createFloorTour(buildings, scale) {
    box(1,4.45,-1.6-roomDepth+1.25,length-2,.06,.06,dark)
    for(let xx=-length/2+1;xx<length/2;xx+=2.4)box(xx,4,-1.6-roomDepth+1.25,.06,.9,.06,dark)
    for(let xx=-length/2+4;xx<length/2;xx+=5)for(const zz of [-3.5,-roomDepth/2-1.6,-roomDepth])box(xx,5.48,zz,1,.045,.35,lamp)
+   for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
+   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
+  }
+  if(readingRoom){
+   // The archived plan labels a reading room; the detailed layout is illustrative.
+   box(0,-.1,-roomDepth/2,length,.2,depth,readingFloor)
+   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   ends(wall)
+   for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
+   for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.4,-roomDepth/2-1.6,-roomDepth])box(xx,3.53,zz,1.2,.04,.36,lamp)
+   // Shelving and book colours follow a school activity image, not a surveyed plan.
+   const volumes=bookColors.map(()=>[])
+   for(let col=0;col<3;col++)for(let row=0;row<2;row++){
+    const xx=-length/2+4+col*(length-8)/2,zz=-5.2-row*5
+    box(xx,.009,zz,2.45,.008,.8,contact)
+    box(xx,1.1,zz-.24,2.25,2.2,.05,wood)
+    for(const side of [-1,1])box(xx+side*1.15,1.1,zz,.07,2.2,.5,wood)
+    for(let shelf=0;shelf<5;shelf++){
+     box(xx,.08+shelf*.51,zz,2.35,.07,.5,wood)
+     if(shelf===4)continue
+     for(let book=0;book<17;book++)volumes[(book+shelf+col*2+row)%bookColors.length].push(new T.Matrix4().makeScale(.09,.3,.3).setPosition(xx-1.02+book*.125,.28+shelf*.51,zz))
+    }
+    barrier(xx,zz,2.35,.5)
+   }
+   for(let i=0;i<volumes.length;i++){
+    const shelfBooks=new T.InstancedMesh(geo,bookColors[i],volumes[i].length)
+    volumes[i].forEach((matrix,index)=>shelfBooks.setMatrixAt(index,matrix));shelfBooks.instanceMatrix.needsUpdate=true;group.add(shelfBooks)
+   }
+   for(let col=0;col<3;col++){
+    const xx=-length/2+4+col*(length-8)/2,zz=-roomDepth+1.1
+    box(xx,.74,zz,2.1,.1,1,wood);box(xx,.009,zz,2.15,.008,1.05,contact)
+    for(const sx of [-1,1])for(const sz of [-1,1])box(xx+sx*.85,.35,zz+sz*.35,.06,.7,.06,dark)
+    barrier(xx,zz,2.1,1)
+   }
    for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }

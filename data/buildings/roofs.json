@@ -87,7 +87,10 @@
       622,
       150
     ],
-    "floors": 4
+    "floors": 4,
+    "historicalUses": {
+      "2": "閱覽室"
+    }
   },
   {
     "name": "仁愛樓",

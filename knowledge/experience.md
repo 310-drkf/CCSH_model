@@ -79,3 +79,7 @@ GitHub Actions 實測位置測試跳過繪製後，該次完整測試由約 172 
 ## 將歷史用途與室內照片分開標示
 
 [舊校園圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)明確標示四維樓二樓禮堂、舞臺及看臺；[活動照片](https://www.ccsh.tn.edu.tw/album/event6-1.jpg)可參考木質地面及集會空間氛圍，但未能單憑照片確認位置。示意禮堂保留「舊圖」標籤，且不把座位數、舞臺方向和尺寸當成實測。適用於以歷史用途改善空間辨識的建模工作。
+
+## 書架示意與效能
+
+[校方舊圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)標示教資館二樓閱覽室；[活動照片](https://www.ccsh.tn.edu.tw/album/event1-7.jpg)可參考書架及色彩，但未確認照片所在樓層。書本使用共用幾何與材質的實例化網格，減少大量物件的繪製呼叫；切換樓層時釋放實例緩衝。適用於數量多、外形相近的室內物件；示意家具不可作為現況依據。
