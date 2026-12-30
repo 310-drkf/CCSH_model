@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.49
+# 家齊高中校園漫遊 v0.50
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.50 四維樓場館地坪
+
+參考[運動部場館照片](https://iplay.sports.gov.tw/GymInfo/IndexPrint/6121)的桌球區地坪，為四維樓示意場館的細顆粒地面加入淡色分格和微弱凹凸；尺寸與現況仍待核對。
 
 ## v0.49 室內紋理與接地光影
 

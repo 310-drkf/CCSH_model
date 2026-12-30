@@ -95,17 +95,26 @@ export function createFloorTour(buildings, scale) {
  for(const material of bookColors)material.map=bookMap
  const terrazzo=document.createElement('canvas');terrazzo.width=terrazzo.height=512
  const ta=terrazzo.getContext('2d');ta.fillStyle='#d0cfc7';ta.fillRect(0,0,512,512)
+ // The venue photo shows fine-grained floor tiles and faint joints.
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+  const shade=205+(row*3+col*5)%5;ta.fillStyle=`rgb(${shade},${shade},${shade-7})`
+  ta.fillRect(col*64+1,row*64+1,63,63)
+ }
+ ta.fillStyle='rgba(88,88,81,.18)'
+ for(let line=0;line<8;line++){ta.fillRect(line*64,0,1,512);ta.fillRect(0,line*64,512,1)}
  let terrazzoSeed=103
  function terrazzoRandom(){terrazzoSeed=(terrazzoSeed*16807)%2147483647;return terrazzoSeed/2147483647}
  for(let i=0;i<16000;i++){
   const x=Math.floor(terrazzoRandom()*512),y=Math.floor(terrazzoRandom()*512)
   ta.fillStyle=i%2?'rgba(75,78,72,.1)':'rgba(255,255,245,.2)';ta.fillRect(x,y,1,1)
  }
- const hallMap=new T.CanvasTexture(terrazzo);hallMap.colorSpace=T.SRGBColorSpace;hallMap.wrapS=hallMap.wrapT=T.RepeatWrapping;hallFloor.map=hallMap;hallFloor.color.set(0xffffff)
+ const hallMap=new T.CanvasTexture(terrazzo);hallMap.colorSpace=T.SRGBColorSpace;hallMap.wrapS=hallMap.wrapT=T.RepeatWrapping;hallMap.anisotropy=4
+ hallFloor.map=hallMap;hallFloor.bumpMap=hallMap;hallFloor.bumpScale=.004;hallFloor.color.set(0xffffff)
  hallFloor.customProgramCacheKey=()=> 'hall-floor-world-uv'
  hallFloor.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
   #ifdef USE_MAP
    vMapUv=(modelMatrix*vec4(position,1.0)).xz/4.0;
+   vBumpMapUv=vMapUv;
   #endif`)}
  const planks=document.createElement('canvas');planks.width=planks.height=512
  const wa=planks.getContext('2d');wa.fillStyle='#cca97c';wa.fillRect(0,0,512,512)
