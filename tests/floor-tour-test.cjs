@@ -54,6 +54,11 @@ const {pathToFileURL}=require('node:url')
  assert.equal(await page.locator('#floor-picker option').count(),7)
  await page.locator('#building-picker').selectOption(String(buildings.length+1))
  assert.equal(await page.locator('#floor-picker option').count(),3)
+ for(const [building,level] of [['6','2'],['4','2'],['9','1']]){
+  await page.locator('#building-picker').selectOption(building)
+  await page.locator('#floor-picker').selectOption(level)
+  await page.locator('body > canvas').last().screenshot()
+ }
  await page.locator('#exit-floor').click()
  assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('inside')),false)
  assert.deepEqual(errors,[])

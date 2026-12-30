@@ -74,6 +74,22 @@ export function createFloorTour(buildings, scale) {
   for(let j=0;j<10;j++){const yy=y+3+(j*7)%25;wa.fillStyle='rgba(92,62,39,.055)';wa.fillRect((j*91+row*43)%512,yy,75,1)}
  }
  const woodMap=new T.CanvasTexture(planks);woodMap.colorSpace=T.SRGBColorSpace;woodMap.wrapS=woodMap.wrapT=T.RepeatWrapping;woodMap.repeat.set(8,4);hallWood.map=woodMap;hallWood.color.set(0xffffff)
+ const wallTiles=document.createElement('canvas');wallTiles.width=wallTiles.height=256
+ const ka=wallTiles.getContext('2d');ka.fillStyle='#bcbdb6';ka.fillRect(0,0,256,256)
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+  const v=233+(row*3+col*5)%10;ka.fillStyle=`rgb(${v},${v},${v-4})`;ka.fillRect(col*32+1,row*32+1,31,31)
+ }
+ const kitchenMap=new T.CanvasTexture(wallTiles);kitchenMap.colorSpace=T.SRGBColorSpace;kitchenMap.wrapS=kitchenMap.wrapT=T.RepeatWrapping
+ const kitchenWall=new T.MeshStandardMaterial({map:kitchenMap,bumpMap:kitchenMap,bumpScale:.003,roughness:.85})
+ kitchenWall.customProgramCacheKey=()=> 'kitchen-wall-world-uv'
+ kitchenWall.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+  #ifdef USE_MAP
+   vec3 kitchenPosition=(modelMatrix*vec4(position,1.0)).xyz;
+   vec3 kitchenNormal=normalize(mat3(modelMatrix)*normal);
+   vec2 kitchenUV=abs(kitchenNormal.y)>.5?kitchenPosition.xz:(abs(kitchenNormal.x)>.5?kitchenPosition.zy:kitchenPosition.xy);
+   vMapUv=kitchenUV/2.4;
+   vBumpMapUv=vMapUv;
+  #endif`)}
  const geo=new T.BoxGeometry(),hoodGeo=new T.CylinderGeometry(.5,.7,1,4).rotateY(Math.PI/4)
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=(m===wood&&y<=1.1)||(m===dark&&y<=1.2&&h<1)||m===seat;group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
@@ -213,8 +229,8 @@ export function createFloorTour(buildings, scale) {
    // Archived plan labels cooking classrooms; this is an illustrative shared space.
    box(0,-.1,-roomDepth/2,length,.2,depth,floor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
-   ends(wall)
-   for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
+   ends(kitchenWall)
+   for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,kitchenWall);barrier(0,side,length,.16)}
    for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.2,-6.2,-10.5])box(xx,3.53,zz,1.15,.04,.35,lamp)
    // Stainless worktops, ducts and stationary fans echo a public school activity image.
    for(const zz of [-5,-10])box(0,3.35,zz,length-2,.35,.75,steel)
