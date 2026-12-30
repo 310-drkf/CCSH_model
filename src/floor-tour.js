@@ -11,7 +11,7 @@ export function createFloorTour(buildings, scale) {
  const choices=[...buildings,{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
  let group, signTexture, signMaterial, signGeometry, limits, barriers=[],x=0,z=0,yaw=-Math.PI/2,pitch=0
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
- const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2)
+ const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
  const geo=new T.BoxGeometry()
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
@@ -75,12 +75,20 @@ export function createFloorTour(buildings, scale) {
     for(const dx of [-.25,.25])box(cx+dx*span,2.1,outer,span*.48,1.9,.05,sky)
     box(cx,2.05,outer,span,.08,.2,trim)
    }
-   // A few fixtures suggest scale without presenting room use as fact.
-   box(cx,2.48,-1.68,Math.min(2.3,span*.48),.45,.04,accent)
    box(cx,2.95,mid,1.1,.045,.32,wall)
-   for(const dx of [-.24,.24])for(const dz of [-.25,.25]){
-    const tx=cx+dx*span,tz=mid+dz*roomDepth
-    box(tx,.73,tz,1.1,.09,.55,wood);box(tx,.35,tz,.07,.7,.07,dark)
+   if(level>0){
+    // School activity photo shows a dark green board with a pale frame.
+    // These fixtures only indicate scale; the actual room functions are unknown.
+    const bw=Math.min(2.7,span*.48)
+    box(cx,1.93,-1.68,bw,1.2,.04,board)
+    for(const yy of [1.31,2.55])box(cx,yy,-1.7,bw+.12,.06,.09,trim)
+    for(const xx of [-1,1])box(cx+xx*bw/2,1.93,-1.7,.06,1.25,.09,trim)
+    for(const dx of [-.24,.24])for(const dz of [-.25,.25]){
+     const tx=cx+dx*span,tz=mid+dz*roomDepth
+     box(tx,.73,tz,1.1,.09,.55,wood)
+     for(const side of [-1,1])box(tx+side*.42,.35,tz,.06,.7,.06,dark)
+     barrier(tx,tz,1.1,.55)
+    }
    }
   }
   // Horizontal bands and a sill bring the corridor closer to school photos.

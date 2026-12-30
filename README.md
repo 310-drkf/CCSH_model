@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.26
+# 家齊高中校園漫遊 v0.27
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+
+## v0.27 示意教室
+
+以校方[活動照片](https://www.ccsh.tn.edu.tw/album/event1-6.jpg)中可見的深綠黑板與淺色框架作為視覺參考，調整地上樓層的示意房間，加入桌面和碰撞。照片無法定位教室或樓層，因此不代表各房間真實用途；地下室保留一般空間示意。
 
 ## v0.26 地下樓層
 
