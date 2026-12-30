@@ -659,16 +659,25 @@ function distanceToAxis(x,y){
  return Math.hypot(Math.max(0,Math.abs(x-1024)/px-tangent), (y-512)/pz)
 }
 oval(0,'#b56152')
-oval(trackBand,'#a39965')
+oval(trackBand,'#ada990')
 a.fillStyle='#b56152'
 a.fillRect(sx0,1024-trackBand*pz,sx1-sx0,trackBand*pz)
 let grain=137
 function noise(){return (grain=grain*16807%2147483647)/2147483647}
-for(let i=0;i<60000;i++){
+// The 2023 field photo shows worn grass and bare patches, not a uniform surface.
+// Cluster positions and seasonal colour remain illustrative.
+a.save();a.save();a.translate(track.width/2,track.height/2);a.scale(px,pz);stadium(a,trackBand);a.restore();a.clip()
+for(let i=0;i<120;i++){
+ const x=noise()*2048,y=noise()*1024,r=22+noise()*65
+ const patch=a.createRadialGradient(x,y,0,x,y,r)
+ patch.addColorStop(0,'rgba(92,125,70,.25)');patch.addColorStop(1,'rgba(92,125,70,0)')
+ a.fillStyle=patch;a.fillRect(x-r,y-r,r*2,r*2)
+}
+for(let i=0;i<42000;i++){
  const x=noise()*2048,y=noise()*1024
- if(distanceToAxis(x,y)<radius-trackBand){
- a.fillStyle=i%2?'#d1bc87':'#768353';a.fillRect(x,y,4,3)
- }}
+ a.fillStyle=i%2?'rgba(213,209,182,.35)':'rgba(87,116,69,.34)';a.fillRect(x,y,2+noise()*3,1+noise()*2)
+}
+a.restore()
 a.strokeStyle='#fbf3da';a.lineWidth=2
 const hoops=[]
 
