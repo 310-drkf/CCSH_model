@@ -9,14 +9,46 @@ export function createFloorTour(buildings, scale) {
  const sun=new T.DirectionalLight(0xfff0d7,2);sun.position.set(-15,25,10);scene.add(sun)
  const camera=new T.PerspectiveCamera(69,1,.06,300)
  const choices=[...buildings,{name:'忠孝樓·中央塔樓',boundsPx:[0,0,17,22],floors:7,kind:'tower',historical:true},{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
- let group, signTexture, signMaterial, signGeometry, limits, barriers=[],x=0,z=0,yaw=-Math.PI/2,pitch=0
+ let group, signTexture, signMaterial, signGeometry, limits, barriers=[], stairAssets=[], nextUp, nextDown, x=0,z=0,yaw=-Math.PI/2,pitch=0
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
+ const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
+ const lamp=new T.MeshStandardMaterial({color:0xfff4dd,emissive:0xf5e4c2,emissiveIntensity:.55,roughness:.65})
+ const tileCanvas=document.createElement('canvas');tileCanvas.width=tileCanvas.height=512
+ const tileCtx=tileCanvas.getContext('2d');tileCtx.fillStyle='#dedbd1';tileCtx.fillRect(0,0,512,512)
+ for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+  const shade=218+(row*7+col*11)%10;tileCtx.fillStyle=`rgb(${shade},${shade-2},${shade-7})`
+  tileCtx.fillRect(col*64+1,row*64+1,62,62)
+ }
+ const floorMap=new T.CanvasTexture(tileCanvas);floorMap.colorSpace=T.SRGBColorSpace
+ floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(10,4);floor.map=floorMap;floor.color.set(0xffffff)
+ // Soft, procedural daylight and foliage keep unverified views illustrative.
+ const view=document.createElement('canvas');view.width=512;view.height=256
+ const va=view.getContext('2d'),gradient=va.createLinearGradient(0,0,0,256)
+ gradient.addColorStop(0,'#9ac5d3');gradient.addColorStop(.7,'#dbe6dc');gradient.addColorStop(1,'#9eb99a')
+ va.fillStyle=gradient;va.fillRect(0,0,512,256)
+ let leafSeed=41
+ function leafRandom(){leafSeed=(leafSeed*16807)%2147483647;return leafSeed/2147483647}
+ va.filter='blur(2px)'
+ for(let tree=0;tree<8;tree++){
+  const cx=tree*76-15+leafRandom()*30,cy=239-leafRandom()*22,radius=25+leafRandom()*16
+  for(let leaf=0;leaf<48;leaf++){
+   const angle=leafRandom()*Math.PI*2,spread=Math.sqrt(leafRandom())*radius
+   va.fillStyle=['#779887','#8da997','#a3b9a5','#b2c3ad'][Math.floor(leafRandom()*4)]
+   va.beginPath();va.ellipse(cx+Math.cos(angle)*spread,cy+Math.sin(angle)*spread*.65,5+leafRandom()*8,4+leafRandom()*6,0,0,Math.PI*2);va.fill()
+  }
+ }
+ va.filter='none'
+ const viewMap=new T.CanvasTexture(view);viewMap.colorSpace=T.SRGBColorSpace;sky.map=viewMap;sky.color.set(0xffffff);sky.roughness=.45
+ const plaster=document.createElement('canvas');plaster.width=plaster.height=128
+ const pa=plaster.getContext('2d');pa.fillStyle='#efede5';pa.fillRect(0,0,128,128)
+ for(let i=0;i<900;i++){const x=(i*47)%128,y=(i*71+Math.floor(i/128)*17)%128;pa.fillStyle=i%3?'rgba(115,112,100,.035)':'rgba(255,255,255,.12)';pa.fillRect(x,y,1,1)}
+ const wallMap=new T.CanvasTexture(plaster);wallMap.colorSpace=T.SRGBColorSpace;wallMap.wrapS=wallMap.wrapT=T.RepeatWrapping;wallMap.repeat.set(2,2);wall.map=wallMap
  const geo=new T.BoxGeometry()
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
-  if(group){scene.remove(group);group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose()}
+  if(group){scene.remove(group);group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[]}
   group=new T.Group();scene.add(group);barriers=[]
   const b=choices[index], [l,t,r,e]=b.boundsPx
   const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=192
@@ -31,22 +63,62 @@ export function createFloorTour(buildings, scale) {
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
   limits={length,depth}
+  const levels=[...Array.from({length:b.basements||0},(_,i)=>-(b.basements-i)),...Array.from({length:b.floors},(_,i)=>i+1),...(b.historicalFloors||[])]
+  const levelIndex=levels.indexOf(level);nextDown=levels[levelIndex-1];nextUp=levels[levelIndex+1]
+  function ends(material){
+   // The stair opening occupies only the corridor width at the east end.
+   box(-length/2,1.8,-roomDepth/2,.16,3.6,depth,material);barrier(-length/2,-roomDepth/2,.16,depth)
+   box(length/2,1.8,mid,.16,3.6,roomDepth,material);barrier(length/2,mid,.16,roomDepth)
+  }
+  function stairs(){
+   const start=length/2+2,run=6.4,steps=20
+   box(length/2+1,-.1,0,2,.2,3.2,floor)
+   // Enclose both flights so the standalone schematic is an interior stairwell.
+   const midX=length/2+4.25
+   for(const side of [-1,1])box(midX,1.8,side*1.65,8.5,11,.15,wall)
+   box(midX,7.25,0,8.5,.15,3.45,wall)
+   box(length/2+8.5,1.8,0,.15,11,3.4,wall)
+   for(let i=0;i<3;i++)box(length/2+1.4+i*2.5,7.14,0,1.15,.04,.34,lamp)
+   for(const [dir,cz,target] of [[-1,-.8,nextDown],[1,.8,nextUp]]){
+    const c=document.createElement('canvas');c.width=512;c.height=128;const a=c.getContext('2d')
+    a.fillStyle='#315b55';a.fillRect(0,0,512,128);a.fillStyle='#fff8e5';a.font='bold 50px sans-serif';a.textAlign='center'
+    const historical=target!==undefined&&(b.historical||(target<0?(b.historicalBasements||[]).includes(-target):(b.historicalFloors||[]).includes(target)))
+    a.fillText(target===undefined?(dir>0?'頂層':'底層'):(dir>0?'上樓 → ':'下樓 → ')+(target<0?'B'+(-target):target+' 樓')+(historical?' 舊圖':''),256,83)
+    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace
+    const material=new T.MeshBasicMaterial({map:texture}),geometry=new T.PlaneGeometry(1.3,.33)
+    stairAssets.push(texture,material,geometry)
+    const label=new T.Mesh(geometry,material);label.rotation.y=-Math.PI/2;label.position.set(start-.06,2.65,cz);group.add(label)
+    if(target===undefined){box(start,.9,cz,.15,1.8,1.42,trim);continue}
+    for(let j=0;j<steps;j++){
+     const x=start+(j+.5)*run/steps,y=dir*3.7*(j+1)/steps
+     box(x,y-.05,cz,run/steps+.005,.1,1.42,floor)
+     box(x-run/steps/2,y-dir*3.7/(steps*2),cz,.035,3.7/steps,1.42,trim)
+     box(x+run/steps/2-.035,y+.006,cz,.035,.015,1.38,trim)
+     if(j%5===0)for(const side of [-1,1])box(x,y+.48,cz+side*.69,.045,.95,.045,dark)
+    }
+    for(const side of [-1,1]){
+     const rail=box(start+run/2,dir*3.7/2+.94,cz+side*.69,Math.hypot(run,3.7),.06,.06,dark)
+     rail.rotation.z=dir*Math.atan2(3.7,run)
+    }
+   }
+  }
+  stairs()
   if(b.kind==='tower'){
    box(0,-.1,-roomDepth/2,length,.2,depth,floor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
-   for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.16,3.6,depth,wall);barrier(edge*length/2,-roomDepth/2,.16,depth)}
+   ends(wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
    box(0,1.45,-1.5-roomDepth,2.1,2.5,.09,trim)
    box(0,1.45,-1.43-roomDepth,.05,2.4,.04,dark)
    sign(0,1.49)
-   x=0;z=0;yaw=0;pitch=0;return
+   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
   if(index===choices.length-1){
    // Small signs identify the selected level without implying an actual plan.
    for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.48)
    box(0,-.1,-roomDepth/2,length,.2,depth,floor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
-   for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.2,3.6,depth,trim);barrier(edge*length/2,-roomDepth/2,.2,depth)}
+   ends(trim)
    for(const side of [1.6,-1.6-roomDepth]){
     box(0,.6,side,length,1.2,.14,trim);barrier(0,side,length,.14)
     for(let j=0;j<=count;j++){const xx=-length/2+j*span;box(xx,1.8,side,.25,3.6,.25,dark)}
@@ -62,18 +134,19 @@ export function createFloorTour(buildings, scale) {
   box(0,.04,0,length,.035,3.2,trim)
   for(let px=-length/2+2;px<length/2;px+=2){box(px,.06,0,.025,.012,3.1,joints)}
   for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.49)
-  for(let px=-length/2+3;px<length/2;px+=5)box(px,3.53,0,1,.035,.38,wall)
+  for(let px=-length/2+3;px<length/2;px+=5)box(px,3.53,0,1,.035,.38,lamp)
   // Outer walls and interior room partitions, with doors left open.
   box(0,1.8,1.6,length,3.6,.16,wall);barrier(0,1.6,length,.16)
-  for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.16,3.6,depth,wall);barrier(edge*length/2,-roomDepth/2,.16,depth)}
+  ends(wall)
   for(let j=0;j<count;j++){
    const cx=-length/2+span*(j+.5),doorWidth=Math.min(1.6,span*.28),doorX=cx-span*.28
    // Hall wall consists of two pieces around each open doorway.
    const left=cx-span/2,right=cx+span/2
    for(const [a,bx] of [[left,doorX-doorWidth/2],[doorX+doorWidth/2,right]]){
-    if(bx>a){box((a+bx)/2,1.8,-1.6,bx-a,3.6,.14,wall);barrier((a+bx)/2,-1.6,bx-a,.14)}
+    if(bx>a){box((a+bx)/2,1.8,-1.6,bx-a,3.6,.14,wall);box((a+bx)/2,.11,-1.68,bx-a,.22,.05,trim);barrier((a+bx)/2,-1.6,bx-a,.14)}
    }
    box(doorX,2.95,-1.6,doorWidth,1.3,.14,wall)
+   if(level>0)box(doorX,2.75,-1.68,doorWidth-.15,.38,.04,sky)
    box(doorX-doorWidth/2,1.15,-1.59,.08,2.3,.2,wood)
    box(doorX+doorWidth/2,1.15,-1.59,.08,2.3,.2,wood)
    if(j){const px=left;box(px,1.8,mid,.14,3.6,roomDepth,wall);barrier(px,mid,.14,roomDepth)}
@@ -96,19 +169,40 @@ export function createFloorTour(buildings, scale) {
     for(const dx of [-.24,.24])for(const dz of [-.25,.25]){
      const tx=cx+dx*span,tz=mid+dz*roomDepth
      box(tx,.73,tz,1.1,.09,.55,wood)
-     for(const side of [-1,1])box(tx+side*.42,.35,tz,.06,.7,.06,dark)
-     barrier(tx,tz,1.1,.55)
+     box(tx,.008,tz,1.15,.008,.62,contact)
+     for(const side of [-1,1])for(const end of [-1,1])box(tx+side*.42,.35,tz+end*.2,.045,.7,.045,dark)
+     for(const end of [-1,1])box(tx,.15,tz+end*.2,.88,.035,.035,dark)
+     const chairZ=tz-.68
+     box(tx,.46,chairZ,.5,.06,.45,wood);box(tx,.74,chairZ-.21,.5,.5,.06,wood)
+     for(const side of [-1,1])for(const end of [-1,1])box(tx+side*.2,.22,chairZ+end*.17,.035,.44,.035,dark)
+     box(tx,.009,chairZ,.55,.008,.5,contact)
+     barrier(tx,tz,1.1,.55);barrier(tx,chairZ,.5,.45)
     }
    }
   }
   // Horizontal bands and a sill bring the corridor closer to school photos.
+  box(0,.12,1.48,length,.22,.09,trim)
   box(0,.95,1.48,length,.13,.09,accent)
   if(level>0)for(let j=0;j<count;j++)box(-length/2+span*(j+.5),2.8,1.47,Math.min(1.4,span*.4),.5,.06,sky)
   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0
  }
- function free(a,b){return Math.abs(a)<limits.length/2-.3&&b<1.3&&b>-(limits.depth-1.6)+.3&&!barriers.some(([cx,cz,hw,hd])=>Math.abs(a-cx)<hw&&Math.abs(b-cz)<hd)}
- function move(f,s,speed){const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw));if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz}
+ function free(a,b){
+  const edge=limits.length/2,start=edge+2
+  if(a>edge-.3){
+   if(a>start+6.4+.3||Math.abs(b)>1.3)return false
+   if(a>start-.25&&(Math.abs(b)<.3||(b>0?nextUp:nextDown)===undefined))return false
+   return true
+  }
+  return a>-edge+.3&&b<1.3&&b>-(limits.depth-1.6)+.3&&!barriers.some(([cx,cz,hw,hd])=>Math.abs(a-cx)<hw&&Math.abs(b-cz)<hd)
+ }
+ function move(f,s,speed){
+  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
+  if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
+  if(x>limits.length/2+8.25)return z>0?nextUp:nextDown
+ }
+ function arrive(fromBelow){x=limits.length/2+1;z=fromBelow?-.8:.8;yaw=Math.PI/2;pitch=0}
+ function height(){const progress=T.MathUtils.clamp((x-limits.length/2-2)/6.4,0,1);return Math.floor(progress*20)*3.7/20*(z>0?1:-1)}
  function turn(dx,dy){yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.3,1.3)}
- function render(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65,z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
- return {choices,create,move,turn,render,get state(){return [x,z,yaw,pitch].join(",")}}
+ function render(renderer){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65+height(),z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)}
+ return {choices,create,move,arrive,turn,render,get elevation(){return height()},get state(){return [x,z,yaw,pitch].join(",")}}
 }

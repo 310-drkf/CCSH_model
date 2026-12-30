@@ -1145,7 +1145,10 @@ function frame(now){
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
  if(inFloor){
-  if(f||s)tour.move(f,s,speed)
+  if(f||s){
+   const from=+floorPicker.value,target=tour.move(f,s,speed)
+   if(target!==undefined){floorPicker.value=String(target);loadFloor();tour.arrive(target>from);keys={}}
+  }
   const floorState=[tour.state,innerWidth,innerHeight].join(',')
   if(floorState!==previousFrame){previousFrame=floorState;tour.render(r)}
   requestAnimationFrame(frame);return
