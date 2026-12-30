@@ -8,7 +8,10 @@ const chooseView = (page, value) => page.evaluate(id => {
 const {chromium}=require('playwright-core');
 (async()=>{const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
 const p=await b.newPage({viewport:{width:480,height:300}})
-await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;const tr=CanvasRenderingContext2D.prototype.translate;CanvasRenderingContext2D.prototype.translate=function(x,z){window.pos=[x,z];tr.call(this,x,z)}})
+await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;
+// These assertions sample movement and collision, not pixels. Skip GPU draws.
+for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']) WebGL2RenderingContext.prototype[name]=()=>{}
+const tr=CanvasRenderingContext2D.prototype.translate;CanvasRenderingContext2D.prototype.translate=function(x,z){window.pos=[x,z];tr.call(this,x,z)}})
 await p.goto('file://'+process.cwd()+'/index.html')
 await p.keyboard.down('Shift');await p.keyboard.down('w')
 const samples=await p.evaluate(()=>{let t=performance.now();tick(t); const out=[];for(let i=1;i<=170;i++){tick(t+=76);if([72,160,170].includes(i))out.push(pos)}return out})

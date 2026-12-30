@@ -13,7 +13,11 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  const src=fs.readFileSync('src/main.js','utf8')+'\nwindow.sample=()=>[x,z,cam.position.y,free(x,z)];'
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:require('node:path').resolve('src')},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',r=>r.fulfill({body:js,contentType:'application/javascript'}))
- await p.addInitScript(()=>window.requestAnimationFrame=f=>window.tick=f)
+ await p.addInitScript(()=>{
+  window.requestAnimationFrame=f=>window.tick=f
+  // Position and height checks do not depend on drawing pixels.
+  for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']) WebGL2RenderingContext.prototype[name]=()=>{}
+ })
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  for(let i=32;i<37;i++){
   await chooseView(p,String(i))
