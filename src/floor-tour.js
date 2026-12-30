@@ -68,11 +68,13 @@ export function createFloorTour(buildings, scale) {
  for(let j=0;j<5;j++){ba.fillStyle='rgba(245,240,220,.35)';ba.fillRect(25,70+j*8,78-(j%2)*20,2)}
  const bookMap=new T.CanvasTexture(bookCanvas);bookMap.colorSpace=T.SRGBColorSpace
  for(const material of bookColors)material.map=bookMap
- const terrazzo=document.createElement('canvas');terrazzo.width=terrazzo.height=256
- const ta=terrazzo.getContext('2d');ta.fillStyle='#d0cfc7';ta.fillRect(0,0,256,256)
- for(let i=0;i<2400;i++){
-  const x=(i*73+Math.floor(i/256)*17)%256,y=(i*43+Math.floor(i/256)*29)%256
-  ta.fillStyle=i%2?'rgba(75,78,72,.14)':'rgba(255,255,245,.25)';ta.fillRect(x,y,1+(i%2),1)
+ const terrazzo=document.createElement('canvas');terrazzo.width=terrazzo.height=512
+ const ta=terrazzo.getContext('2d');ta.fillStyle='#d0cfc7';ta.fillRect(0,0,512,512)
+ let terrazzoSeed=103
+ function terrazzoRandom(){terrazzoSeed=(terrazzoSeed*16807)%2147483647;return terrazzoSeed/2147483647}
+ for(let i=0;i<16000;i++){
+  const x=Math.floor(terrazzoRandom()*512),y=Math.floor(terrazzoRandom()*512)
+  ta.fillStyle=i%2?'rgba(75,78,72,.1)':'rgba(255,255,245,.2)';ta.fillRect(x,y,1,1)
  }
  const hallMap=new T.CanvasTexture(terrazzo);hallMap.colorSpace=T.SRGBColorSpace;hallMap.wrapS=hallMap.wrapT=T.RepeatWrapping;hallFloor.map=hallMap;hallFloor.color.set(0xffffff)
  hallFloor.customProgramCacheKey=()=> 'hall-floor-world-uv'
@@ -184,7 +186,7 @@ export function createFloorTour(buildings, scale) {
   }
   if(activityBasement){
    // Sports Ministry venue information lists dance and table tennis on B1.
-   box(0,-.1,-roomDepth/2,length,.2,depth,garageFloor)
+   box(0,-.1,-roomDepth/2,length,.2,depth,hallFloor)
    box(0,3.65,-roomDepth/2,length,.2,depth,ceiling);ends(wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
    box(0,1.8,mid,.16,3.6,roomDepth,wall);barrier(0,mid,.16,roomDepth)
@@ -197,6 +199,15 @@ export function createFloorTour(buildings, scale) {
     for(let xx=left+1;xx<right;xx+=1)box(xx,1.45,-1.51,.025,2.85,.035,dark)
    }
    box(doorX,3.25,-1.6,doorWidth,.7,.14,wall)
+   function roomLabel(text,px){
+    const c=document.createElement('canvas');c.width=512;c.height=128;const a=c.getContext('2d')
+    a.fillStyle='#315b55';a.fillRect(0,0,512,128);a.fillStyle='#f5f2db';a.font='bold 56px sans-serif';a.textAlign='center';a.fillText(text,256,86)
+    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace
+    const material=new T.MeshBasicMaterial({map:texture}),geometry=new T.PlaneGeometry(1.65,.4);stairAssets.push(texture,material,geometry)
+    const label=new T.Mesh(geometry,material);label.position.set(px,2.92,-1.48);group.add(label)
+   }
+   roomLabel('舞蹈教室',doorX);roomLabel('桌球場',length/4)
+   box(length/4,3.3,-1.48,.05,.45,.05,dark)
    box(danceX,.45,back,danceW,.9,.08,wood)
    mirrorSurfaces.push(box(danceX,2.02,back+.06,danceW,2.15,.05,mirror))
    probeTarget=new T.WebGLCubeRenderTarget(128,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter})

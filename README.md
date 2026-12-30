@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.44
+# 家齊高中校園漫遊 v0.45
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.45 場館導引與地坪
+
+四維樓 B1 增加舞蹈教室與桌球場標示；依[場館照片](https://iplay.sports.gov.tw/GymInfo/IndexPrint/6121)調整桌球區灰色地坪。標示與材質比例為示意，現場位置及材質仍待核對。
 
 ## v0.44 四維樓場館空間
 
