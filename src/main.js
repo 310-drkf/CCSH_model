@@ -696,7 +696,7 @@ for(const cx of courtCenters){
 for(let i=0;i<95000;i++){
  const x=noise()*2048,y=noise()*1024
  if(distanceToAxis(x,y)<radius-.08||(x>sx0&&x<sx1&&y>1024-trackBand*pz)){
- a.fillStyle=i%2?'#ffffff12':'#00000014';a.fillRect(x,y,2,2)
+ a.fillStyle=i%2?'#ffffff0c':'#0000000b';a.fillRect(x,y,1,1)
  }}
 // Drain covers follow the inside edge and are not a seventh lane.
 const inner=radius-trackBand+.18
@@ -749,7 +749,18 @@ for(const [bx,bz,dir] of hoops){
  }
  box(bx,2.7,hoopZ,1,1,1,frame,netRing)
 }
-const field=new T.Mesh(new T.PlaneGeometry(fieldW,fieldD),new T.MeshStandardMaterial({map:tex,alphaTest:.5}))
+// Fine, low-relief grain keeps the painted surface from looking perfectly flat.
+const trackGrain=document.createElement('canvas');trackGrain.width=trackGrain.height=256
+const ga=trackGrain.getContext('2d'),grainPixels=ga.createImageData(256,256)
+let grainSeed=331
+for(let i=0;i<grainPixels.data.length;i+=4){
+ grainSeed=grainSeed*16807%2147483647
+ const v=112+Math.floor(grainSeed/2147483647*32)
+ grainPixels.data[i]=grainPixels.data[i+1]=grainPixels.data[i+2]=v;grainPixels.data[i+3]=255
+}
+ga.putImageData(grainPixels,0,0)
+const grainMap=new T.CanvasTexture(trackGrain);grainMap.wrapS=grainMap.wrapT=T.RepeatWrapping;grainMap.repeat.set(16,8);grainMap.anisotropy=4
+const field=new T.Mesh(new T.PlaneGeometry(fieldW,fieldD),new T.MeshStandardMaterial({map:tex,bumpMap:grainMap,bumpScale:.003,roughness:.92,alphaTest:.5}))
 field.rotation.x=-Math.PI/2;field.position.set(fieldX,.018,fieldZ);field.receiveShadow=true;scene.add(field)
 // Landings and treads share their geometry with the walking surface.
 const terraces=[]

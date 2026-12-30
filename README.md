@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.47
+# 家齊高中校園漫遊 v0.48
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.48 跑道材質
+
+對照 [2023 年操場照片](#v09-仁愛樓操場面)，減少跑道表面的粗大雜點，加入細微凹凸；分道線與路徑維持原有估算，材質粗細並非實測。
 
 ## v0.47 圖書館入口
 
