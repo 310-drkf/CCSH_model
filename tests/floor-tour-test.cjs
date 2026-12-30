@@ -69,13 +69,13 @@ const {pathToFileURL}=require('node:url')
  assert.equal(await page.locator('#floor-picker option').count(),7)
  await page.locator('#building-picker').selectOption(String(buildings.length+1))
  assert.equal(await page.locator('#floor-picker option').count(),3)
- for(const [building,level] of [['6','2'],['6','1'],['4','2'],['4','3'],['4','-1'],['9','1'],['1','-2'],['1','-1']]){
+ for(const [building,level] of [['6','2'],['6','1'],['4','2'],['4','3'],['4','1'],['4','-1'],['9','1'],['1','-2'],['1','-1']]){
   await page.locator('#building-picker').selectOption(building)
   await page.locator('#floor-picker').selectOption(level)
-  if(building==='4'&&['2','3'].includes(level)){
+  if(building==='4'){
    if(await page.locator('body').evaluate(e=>e.classList.contains('inside')))await page.locator('#floor-picker').selectOption(level)
    else await page.locator('#enter-floor').click()
-   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('inside')),false,'activity hall belongs to the outdoor scene')
+   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('inside')),false,'activity centre belongs to the outdoor scene')
   }
   else if(!(await page.locator('body').evaluate(e=>e.classList.contains('inside'))))await page.locator('#enter-floor').click()
   await page.locator('body > canvas').last().screenshot()

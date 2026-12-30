@@ -17,7 +17,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   const key=(code,type)=>document.body.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}))
   const run=[]
   for(const [i,b] of floorTest.choices.entries()){
-   if(i===floorTest.choices.length-1||b.kind==='tower')continue // Neither has classrooms.
+   if(i===floorTest.choices.length-1||b.kind==='tower'||b.name==='四維樓')continue // These are not generic classroom scenes.
    for(const level of [1,...Array.from({length:b.basements||0},(_,n)=>-n-1)]){
     if((level<0&&(b.name==='信義樓'||b.name.startsWith('忠孝樓')))||(b.name==='科實樓'&&level===1)||(b.name==='教資館'&&level===1)||(b.name==='四維樓'&&level===-1))continue // Distinct historical-use scenes.
     building.value=String(i);building.dispatchEvent(new Event('change'))

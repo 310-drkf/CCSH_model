@@ -1,5 +1,5 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const source=fs.readFileSync('src/main.js','utf8')+`\nwindow.activityTest={place:side=>{activityUpper=false;activityBalcony=false;inFloor=false;document.body.classList.remove('inside');x=activityX+side*11.8;z=activityZ-.8;yaw=side>0?Math.PI/2:-Math.PI/2;pitch=0;lookout=0;previousFrame=undefined},approach:side=>{activityUpper=false;activityBalcony=false;inFloor=false;document.body.classList.remove('inside');x=activityX+side*11.8;z=activityZ+1.7;yaw=0;pitch=0;previousFrame=undefined},ground:()=>{activityUpper=false;activityBalcony=false;x=activityX;z=activityZ+6.1;yaw=0;pitch=0;lookout=0;previousFrame=undefined},turn:value=>yaw=value,pose:()=>({x:x-activityX,z:z-activitySouth,height:elevation(x,z),free:free(x,z),upper:activityUpper,balcony:activityBalcony,inside:inFloor}),arc:()=>[elevation(activityX,activityZ+5.2),elevation(activityX,activityZ+4.8),elevation(activityX,activityZ+3)]};`
+const source=fs.readFileSync('src/main.js','utf8')+`\nwindow.activityTest={place:side=>{activityUpper=false;activityBalcony=false;activityBelow=false;inFloor=false;document.body.classList.remove('inside');x=activityX+side*11.8;z=activityZ-.8;yaw=side>0?Math.PI/2:-Math.PI/2;pitch=0;lookout=0;previousFrame=undefined},approach:side=>{activityUpper=false;activityBalcony=false;activityBelow=false;inFloor=false;document.body.classList.remove('inside');x=activityX+side*11.8;z=activityZ+1.7;yaw=0;pitch=0;previousFrame=undefined},ground:()=>{activityUpper=false;activityBalcony=false;activityBelow=false;inFloor=false;document.body.classList.remove('inside');x=activityX;z=activityZ+6.1;yaw=0;pitch=0;lookout=0;previousFrame=undefined},turn:value=>yaw=value,pose:()=>({x:x-activityX,z:z-activitySouth,height:elevation(x,z),free:free(x,z),upper:activityUpper,balcony:activityBalcony,below:activityBelow,inside:inFloor}),arc:()=>[elevation(activityX,activityZ+5.2),elevation(activityX,activityZ+4.8),elevation(activityX,activityZ+3)]};`
 const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.resolve('src')},bundle:true,write:false}).outputFiles[0].text
 ;(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
  const page=await browser.newPage({viewport:{width:480,height:300}}),errors=[]
@@ -28,9 +28,14 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   document.querySelector('#floor-picker').value='2';document.querySelector('#floor-picker').dispatchEvent(new Event('change'))
   document.querySelector('#enter-floor').click();tick(t+=76);run('KeyW',44);const aisle=activityTest.pose()
   activityTest.ground();tick(t+=76);run('KeyW',25)
-  const ground={landing:activityTest.pose(),visible:!document.querySelector('#building-entry').hidden,text:document.querySelector('#building-entry').textContent}
-  document.querySelector('#building-entry').click();ground.entered=[document.body.classList.contains('inside'),document.querySelector('#floor-picker').value]
-  document.querySelector('#exit-floor').click();tick(t+=76);ground.back=activityTest.pose()
+  const ground={lobby:activityTest.pose(),prompt:!document.querySelector('#building-entry').hidden}
+  run('KeyW',4);activityTest.turn(Math.PI/2);run('KeyW',18);ground.stairFoot=activityTest.pose()
+  activityTest.turn(0);ground.down=run('KeyW',27);ground.basement=activityTest.pose();ground.basementFloor=document.querySelector('#floor-picker').value
+  run('KeyW',8);ground.dance=activityTest.pose();run('KeyS',8)
+  activityTest.turn(-Math.PI/2);run('KeyW',26);activityTest.turn(0);run('KeyW',25)
+  ground.tableStop=activityTest.pose();run('KeyW',8);ground.tableBlocked=activityTest.pose()
+  run('KeyS',11);activityTest.turn(Math.PI/2);run('KeyW',26);activityTest.turn(0)
+  ground.up=run('KeyS',29);ground.returned=activityTest.pose()
   return {arc,sides,ground,staircaseApproach,balconyClimb,balconyTop,balconyDown,balconyBottom,aisle}
  })
  assert.deepEqual(result.arc,[.1,.2,.6])
@@ -56,8 +61,19 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  assert.ok(result.balconyClimb.every(p=>!p.inside)&&result.balconyDown.every(p=>!p.inside),'gallery does not change scenes')
  assert.ok(result.aisle.z<-14,'central aisle stays walkable between the chair rows')
  assert.equal(result.aisle.inside,false)
- assert.equal(result.ground.visible,true);assert.match(result.ground.text,/一樓/)
- assert.deepEqual(result.ground.entered,[true,'1']);assert.equal(result.ground.back.inside,false)
+ assert.equal(result.ground.prompt,false,'ground entrance does not require a button')
+ assert.ok(result.ground.lobby.z<0,'walk directly into the ground lobby')
+ assert.equal(result.ground.lobby.inside,false)
+ assert.ok(result.ground.stairFoot.x<-6,'the basement staircase is reachable from the lobby')
+ assert.equal(result.ground.basement.below,true,'walking down reaches B1')
+ assert.equal(result.ground.basement.height,-3.7)
+ assert.equal(result.ground.basementFloor,'-1','floor display follows the physical stair')
+ assert.ok(result.ground.dance.z<-14,'dance area is reachable from the staircase')
+ assert.ok(result.ground.tableStop.x>2,'table-tennis area is reachable')
+ assert.equal(result.ground.tableStop.z,result.ground.tableBlocked.z,'table blocks movement')
+ assert.equal(result.ground.returned.below,false,'walking up returns to the lobby')
+ assert.equal(result.ground.returned.height,.6)
+ assert.ok(result.ground.down.every(p=>!p.inside)&&result.ground.up.every(p=>!p.inside),'basement route does not change scenes')
  assert.deepEqual(errors,[])
  const mobile=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true})
  await mobile.route('**/campus.js',route=>route.fulfill({body:js,contentType:'application/javascript'}))
@@ -70,6 +86,15 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  await mobile.mouse.up()
  assert.equal(mobileState.upper,true,'mobile movement reaches the upper landing')
  assert.equal(mobileState.inside,false,'mobile walking does not switch scenes')
+ await mobile.evaluate(()=>{activityTest.ground();window.mobileTime=performance.now()+10000;tick(mobileTime)})
+ async function mobileWalk(count){
+  await mobile.mouse.down();await mobile.evaluate(n=>{for(let i=0;i<n;i++)tick(window.mobileTime+=76)},count);await mobile.mouse.up()
+ }
+ await mobileWalk(29);await mobile.evaluate(()=>activityTest.turn(Math.PI/2));await mobileWalk(18)
+ await mobile.evaluate(()=>activityTest.turn(0));await mobileWalk(27)
+ const mobileBasement=await mobile.evaluate(()=>activityTest.pose())
+ assert.equal(mobileBasement.below,true,'mobile walking reaches the basement')
+ assert.equal(mobileBasement.inside,false,'mobile basement route stays in the same scene')
  await mobile.close()
  console.log('Activity centre stairs and hall form a continuous walkable scene')
 }finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1})

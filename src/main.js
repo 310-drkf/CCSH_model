@@ -28,6 +28,12 @@ const X=u=>(u-originX)*scale,Z=v=>(v-originZ)*scale
 const stone=0xb3aa99,light=0xd8d2c2,metal=0x777363
 const roofs=buildings.map(({name,boundsPx,floors})=>[name,...boundsPx,floors])
 const cream=0xe7d9bb,white=0xf6f0df,red=0xa85943,glass=0x456674,solar=0x273746
+const activityX=X((296+365)/2),activityZ=Z(150)+2.3
+const activitySouth=Z(150),activityNorth=Z(78),activityHalf=11.8,activityFloor=3.55,activityGroundFloor=.6
+const activityMid=(activitySouth+activityNorth)/2,activityObstacles=[]
+const activityBasementX=activityX-6.5,activityBasementStart=activitySouth-2,activityBasementEnd=activitySouth-11.6
+const activityBasementFloor=-3.7,activityBasementObstacles=[]
+let activityUpper=false,activityBalcony=false,activityBelow=false
 for(const [name,l,t,b,e,n] of roofs){
  const x=X((l+b)/2),z=Z((t+e)/2),w=(b-l)*scale,d=(e-t)*scale,H=n*3.7
  const south=name.startsWith('忠孝樓')
@@ -45,7 +51,7 @@ for(const [name,l,t,b,e,n] of roofs){
  const library=name==='教資館',lab=name==='科實樓',dye=name==='印染大樓'
  const rear=name==='教資中心'
  // A custom upper facade below provides an opening from the exterior stairs.
- if(hall&&k===1&&!vertical&&side===1)continue
+ if(hall&&(k===0||k===1)&&!vertical&&side===1)continue
  const street=vertical?(side<0?west:!south&&!west&&!hall&&!rear):side<0&&(hall||rear)
  if(street){
  const tile=west?0xd5d3c9:hall?0xceb5a1:rear?0xaaa9a3:lab?0x939ca4:0xc8c9bf
@@ -629,8 +635,15 @@ for(const s of [-1,1]){
  block(gate+s*5.75,58,7.16,.12)
  lettering(s<0?'家':'齊',s*3.4,1.3,58.11,1.43,1.25,'#f3d799')
 }
-box(0,-.15,0,650,.15,650,0xbfcab0)
-box(0,-.06,0,162,.11,124,0xd4cbb9)
+// Leave a physical opening through both ground layers for the basement stair.
+function groundWithStairOpening(w,d,y,h,color){
+ const left=activityBasementX-.85,right=activityBasementX+.85,near=activityBasementStart,far=activityBasementEnd
+ const add=(a,b,c,e)=>{if(c>a&&e>b)box((a+c)/2,y,(b+e)/2,c-a,h,e-b,color)}
+ add(-w/2,-d/2,left,d/2);add(right,-d/2,w/2,d/2)
+ add(left,-d/2,right,far);add(left,near,right,d/2)
+}
+groundWithStairOpening(650,650,-.15,.15,0xbfcab0)
+groundWithStairOpening(162,124,-.06,.11,0xd4cbb9)
 for(let i=-80;i<81;i+=3)box(i,.002,0,.018,.003,124,0xa79f92)
 for(let i=-60;i<61;i+=3)box(0,.002,i,162,.003,.018,0xa79f92)
 front(0,.012,56,25,.014,12,0xb97e69)
@@ -778,16 +791,17 @@ const field=new T.Mesh(new T.PlaneGeometry(fieldW,fieldD),new T.MeshStandardMate
 field.rotation.x=-Math.PI/2;field.position.set(fieldX,.018,fieldZ);field.receiveShadow=true;scene.add(field)
 // Landings and treads share their geometry with the walking surface.
 const terraces=[]
-const activityX=X((296+365)/2),activityZ=Z(150)+2.3
-const activitySouth=Z(150),activityNorth=Z(78),activityHalf=11.8,activityFloor=3.55
-const activityMid=(activitySouth+activityNorth)/2,activityObstacles=[]
-let activityUpper=false,activityBalcony=false
 const activitySteps=[[5.4,.1],[5,.2],[4.6,.3],[4.2,.4],[3.8,.5],[3.4,.6]]
 function terrace(x,z,w,d,h,color){
  box(x,h/2,z,w,h,d,color)
  terraces.push([x,z,w/2,d/2,h])
 }
 function elevation(x,z){
+ if(!activityUpper){
+  const stair=activityBasementProgress(x,z)
+  if(stair!==null)return activityGroundFloor-Math.min(24,Math.floor(stair*24)+1)*(activityGroundFloor-activityBasementFloor)/24
+  if(activityBelow&&activityBasementArea(x,z))return activityBasementFloor
+ }
  let h=plazaHeight(x,z)
  for(const [cx,cz,w,d,y] of terraces)if(Math.abs(x-cx)<=w&&Math.abs(z-cz)<=d)h=Math.max(h,y)
  if(z>=activityZ)for(const [radius,y] of activitySteps)if(Math.hypot(x-activityX,z-activityZ)<=radius)h=Math.max(h,y)
@@ -796,6 +810,7 @@ function elevation(x,z){
   if(t>=0&&t<=1&&Math.abs(z-(activityZ-.8))<=.725)h=Math.max(h,Math.min(20,Math.floor(t*20)+1)*activityFloor/20)
  }
  if(activityUpper&&Math.abs(x-activityX)<=activityHalf&&z>=activityNorth&&z<=activityZ-.1)h=Math.max(h,activityFloor)
+ if(!activityUpper&&!activityBelow&&activityGroundArea(x,z))h=Math.max(h,activityGroundFloor)
  const balconyStep=activityBalconyProgress(x,z)
  if(activityUpper&&balconyStep!==null)h=Math.max(h,activityFloor+Math.min(20,Math.floor(balconyStep*20)+1)*3.7/20)
  if(activityBalcony&&activityBalconyArea(x,z))h=Math.max(h,activityFloor+3.7)
@@ -810,13 +825,14 @@ for(const side of [-1,1]){
  box(activityX+side*7.1,9.25,activityZ-.32,5.1,1.05,.08,0x637480)
  for(const d of [-1.68,0,1.68])box(activityX+side*7.1+d,9.25,activityZ-.25,.055,1.08,.05,activityTrim)
 }
-box(activityX,1.65,activityZ-.35,8.2,3.3,.35,activityGray)
-box(activityX,1.35,activityZ-.14,5.5,2.5,.08,0x303b3b)
-for(const dx of [-2.65,-1.33,0,1.33,2.65])box(activityX+dx,1.35,activityZ-.08,.06,2.5,.06,activityTrim)
-for(const yy of [.12,2.58])box(activityX,yy,activityZ-.08,5.4,.07,.06,activityTrim)
+// Ground entrance has a real opening; the side glazing remains in place.
+for(const side of [-1,1]){
+ box(activityX+side*2.7,1.65,activityZ-.35,2.8,3.3,.35,activityGray)
+ box(activityX+side*2.65,1.65,activityZ-.14,2.2,2.2,.08,0x303b3b)
+ for(const dx of [-1,0,1])box(activityX+side*2.65+dx,1.65,activityZ-.08,.06,2.2,.06,activityTrim)
+}
 box(activityX,3.14,activityZ-.11,8.15,.5,.12,activityGray)
 lettering('四維樓',activityX-gate,3.16,activityZ-.035,4.3,.45,'#c8a768')
-block(activityX,activityZ-.2,8.2,.4)
 for(const side of [-1,1]){
  const inner=activityX+side*4.1,outer=activityX+side*12
  slopingRun(outer,inner,.95,4.5,activityZ-.05,.055,.06,0x777e7b)
@@ -828,6 +844,49 @@ for(const side of [-1,1]){
   const t=j/8,xx=outer+(inner-outer)*t,yy=activityFloor*t
   box(xx,yy+.53,activityZ-.05,.055,1.05,.06,0x777e7b)
  }
+}
+// The ground lobby and its basement stair are part of the same exterior scene.
+const lobbyNear=activityZ+.15,lobbyFar=activitySouth-12,lobbyDepth=lobbyNear-lobbyFar
+const lobbyLeft=activityX-9,lobbyRight=activityX+9,stairLeft=activityBasementX-.85,stairRight=activityBasementX+.85
+function lobbyFloor(left,right,near,far){if(right>left&&near>far)box((left+right)/2,activityGroundFloor-.1,(near+far)/2,right-left,.2,near-far,0xc5c4bc)}
+lobbyFloor(lobbyLeft,stairLeft,lobbyNear,lobbyFar);lobbyFloor(stairRight,lobbyRight,lobbyNear,lobbyFar)
+lobbyFloor(stairLeft,stairRight,lobbyNear,activityBasementStart);lobbyFloor(stairLeft,stairRight,activityBasementEnd,lobbyFar)
+for(const side of [-1,1]){
+ box(activityX+side*9,2.05,(lobbyNear+lobbyFar)/2,.16,2.9,lobbyDepth,0xdad7c9)
+ box(activityX+side*5.5,2.05,activitySouth+.05,7,2.9,.16,0xdad7c9)
+}
+box(activityX,2.05,lobbyFar,18,2.9,.16,0xdad7c9)
+box(activityX,3.12,activitySouth+.05,4,.75,.16,0xdad7c9)
+for(let j=0;j<24;j++){
+ const top=activityGroundFloor-(j+1)*(activityGroundFloor-activityBasementFloor)/24
+ const zz=activityBasementStart-(j+.5)*(activityBasementStart-activityBasementEnd)/24
+ box(activityBasementX,top-.06,zz,1.6,.12,.405,0xc5c4bc)
+ box(activityBasementX,top+.09,zz+.195,1.6,.18,.035,0x9c9e99)
+}
+label('B1 舞蹈・桌球（示意）',activityBasementX,2.5,activityBasementStart+.15,3.2)
+// Dance and table-tennis areas follow the historical venue use, with illustrative positions.
+const basementNorth=activityNorth+.5,basementSouth=activityBasementEnd+.35,basementMid=(basementNorth+basementSouth)/2,basementDepth=basementSouth-basementNorth
+box(activityX,activityBasementFloor-.1,basementMid,21,.2,basementDepth,0xbcbdb6)
+box(activityX-5.2,activityBasementFloor+.045,basementMid,10.1,.05,basementDepth-.4,0x343c3d)
+for(const side of [-1,1])box(activityX+side*10.5,-2,basementMid,.16,3.4,basementDepth,0xdad7c9)
+box(activityX,-2,basementNorth,21,3.4,.16,0xdad7c9)
+box(activityX,-.33,basementMid,21,.12,basementDepth,0xe3e2db)
+// Keep an opening at the foot of the stair instead of a full-height south wall.
+const basementDoorLeft=activityBasementX-1,basementDoorRight=activityBasementX+1
+for(const [left,right] of [[activityX-10.5,basementDoorLeft],[basementDoorRight,activityX+10.5]])
+ box((left+right)/2,-2,basementSouth,right-left,3.4,.16,0xdad7c9)
+box(activityBasementX,-.8,basementSouth,2,1,.16,0xdad7c9)
+box(activityX-5.2,-2.55,basementNorth+.15,10.1,2.2,.08,0x8f9b99)
+for(let xx=activityX-10;xx<activityX;xx+=2)box(xx,-2.55,basementNorth+.22,.045,2.2,.06,0x6b6e6b)
+for(const yy of [-2.65,-2.4])box(activityX-5.2,yy,basementNorth+.5,10,.045,.05,0xc3cfca)
+for(const xx of [activityX+2.7,activityX+7])for(const zz of [basementNorth+3.8,basementNorth+9]){
+ box(xx,activityBasementFloor+.76,zz,1.53,.08,2.74,0x435f78)
+ box(xx,activityBasementFloor+.9,zz,1.5,.16,.025,0x566b69)
+ for(const sx of [-1,1])for(const sz of [-1,1])box(xx+sx*.58,activityBasementFloor+.36,zz+sz*1.05,.06,.72,.06,0x566b69)
+ activityBasementObstacles.push([xx,zz,.765,1.37])
+}
+for(const xx of [-5,5])for(const zz of [basementNorth+4,basementNorth+10]){
+ const light=new T.PointLight(0xfff5e4,2,8,2);light.position.set(activityX+xx,-1.9,zz);scene.add(light)
 }
 // Landing, facade opening and hall occupy the same world as the exterior stairs.
 box(activityX,activityFloor-.1,activityZ-1.45,8.4,.2,2.9,activityTrim)
@@ -1240,7 +1299,7 @@ const picker=document.querySelector('#view-picker')
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
  const [title,a,b,c,d,h]=views[+picker.value]
- activityUpper=false;activityBalcony=false;lookout=h||0;x=a;z=b;yaw=c;pitch=d
+ activityUpper=false;activityBalcony=false;activityBelow=false;lookout=h||0;x=a;z=b;yaw=c;pitch=d
  if(topView)toggle()
  picker.selectedIndex=0;picker.blur()
 }
@@ -1256,17 +1315,11 @@ for(const [g,items] of batches){
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
 const entryButton=document.querySelector('#building-entry')
-function activityEntryLevel(u,v){
- if(Math.abs(u-activityX)<=2.5&&v>=activityZ+.3&&v<=activityZ+1.4)return 1
- return null
-}
 function libraryEntryNearby(u,v){
  const localU=(u-libraryX+v-libraryZ)*L,localV=(v-libraryZ-u+libraryX)*L
  return Math.abs(localU)<=1.8&&localV>=.45&&localV<=1.45&&plazaHeight(u,v)>=1
 }
 function buildingEntryAt(u,v){
- const activityLevel=activityEntryLevel(u,v)
- if(activityLevel!==null)return {name:'四維樓',level:activityLevel,stair:activityLevel===2,label:'四維樓'+(activityLevel===1?'一':'二')+'樓'}
  if(libraryEntryNearby(u,v))return {name:'教資館',level:1,stair:false,label:'圖書館一樓'}
  return null
 }
@@ -1301,20 +1354,22 @@ function updateFloorNote(){
  const historical=b.historical||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
  const use115=(b.uses115||{})[level]
  const schematic=(b.schematicUses||{})[level]
- const continuous=b.name==='四維樓'&&(level===2||level===3)
- floorNote.textContent='室內與樓梯為示意。'+(facility?'場館資料標示'+facility+'；現況待核對。':usage?'舊圖標示'+usage+'；現況待核對。':historical?'此樓層依舊圖，現況待核對。':'')+(schematic?schematic+'位置及樓層為示意，現況待核對。':'')+(use115?'115 學年度圖標示'+use115+'；房間位置為示意。':'')+(continuous?' WASD 或方向鍵移動，拖曳環顧；外梯及左側樓梯可步行上下。':' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。')
+ const continuous=b.name==='四維樓'
+ floorNote.textContent='室內與樓梯為示意。'+(facility?'場館資料標示'+facility+'；現況待核對。':usage?'舊圖標示'+usage+'；現況待核對。':historical?'此樓層依舊圖，現況待核對。':'')+(schematic?schematic+'位置及樓層為示意，現況待核對。':'')+(use115?'115 學年度圖標示'+use115+'；房間位置為示意。':'')+(continuous?' WASD 或方向鍵移動，拖曳環顧；沿室內外樓梯步行上下。':' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。')
 }
 function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
-function isContinuousHall(){return tour.choices[+buildingPicker.value].name==='四維樓'&&[2,3].includes(+floorPicker.value)}
-function enterContinuousHall(){
- inFloor=false;document.body.classList.remove('inside');activityUpper=true;activityBalcony=+floorPicker.value===3
- x=activityBalcony?balconyX:activityX;z=activityBalcony?activitySouth-13:activitySouth-1
+function isContinuousActivity(){return tour.choices[+buildingPicker.value].name==='四維樓'}
+function enterContinuousActivity(){
+ const level=+floorPicker.value
+ inFloor=false;document.body.classList.remove('inside');activityUpper=level>=2;activityBalcony=level===3;activityBelow=level<0
+ x=activityBalcony?balconyX:activityBelow?activityX+2:activityX
+ z=activityBalcony?activitySouth-13:activityBelow?activityBasementEnd-2:activitySouth-1
  yaw=0;pitch=0;lookout=0;keys={};previousFrame=undefined;updateFloorNote()
 }
-buildingPicker.onchange=()=>{updateFloors();if(inFloor){if(isContinuousHall())enterContinuousHall();else loadFloor()}else updateFloorNote();buildingPicker.blur()}
-floorPicker.onchange=()=>{if(inFloor){if(isContinuousHall())enterContinuousHall();else loadFloor()}else updateFloorNote();floorPicker.blur()}
+buildingPicker.onchange=()=>{updateFloors();if(inFloor){if(isContinuousActivity())enterContinuousActivity();else loadFloor()}else updateFloorNote();buildingPicker.blur()}
+floorPicker.onchange=()=>{if(inFloor){if(isContinuousActivity())enterContinuousActivity();else loadFloor()}else updateFloorNote();floorPicker.blur()}
 updateFloors();updateFloorNote()
-document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();if(isContinuousHall())enterContinuousHall();else{inFloor=true;document.body.classList.add('inside');keys={};loadFloor()}document.querySelector('#enter-floor').blur()}
+document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();if(isContinuousActivity())enterContinuousActivity();else{inFloor=true;document.body.classList.add('inside');keys={};loadFloor()}document.querySelector('#enter-floor').blur()}
 document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
 function enterBuilding(){
  const target=buildingEntryAt(x,z)
@@ -1339,7 +1394,7 @@ angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'�
 function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
 document.querySelectorAll('footer button:not(#mode):not(#exit-floor)').forEach((b,i)=>b.onclick=()=>{
- activityUpper=false;activityBalcony=false;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
+ activityUpper=false;activityBalcony=false;activityBelow=false;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
 onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterBuilding()}
@@ -1369,10 +1424,19 @@ function activityBalconyProgress(u,v){
  return t>=0&&t<=1?t:null
 }
 function activityBalconyArea(u,v){return Math.abs(u-balconyX)<.95&&v>balconyNorth+.25&&v<balconySouth+.2}
+function activityBasementProgress(u,v){
+ if(Math.abs(u-activityBasementX)>.7)return null
+ const t=(activityBasementStart-v)/(activityBasementStart-activityBasementEnd)
+ return t>=0&&t<=1?t:null
+}
+function activityGroundArea(u,v){return Math.abs(u-activityX)<8.7&&v>lobbyFar+.2&&v<lobbyNear}
+function activityBasementArea(u,v){return Math.abs(u-activityX)<10.2&&v>basementNorth+.3&&v<basementSouth+.1}
 function syncActivityFloor(level){
  buildingPicker.value=String(buildings.findIndex(b=>b.name==='四維樓'));updateFloors();floorPicker.value=String(level);updateFloorNote()
 }
 function updateActivityLevel(){
+ if(!activityUpper&&!activityBelow&&Math.abs(x-activityX)<1&&Math.abs(z-(activityZ-.35))<.3&&
+    (tour.choices[+buildingPicker.value].name!=='四維樓'||+floorPicker.value!==1))syncActivityFloor(1)
  const progress=activityStairProgress(x,z)
  if(progress!==null){
   if(!activityUpper&&progress>=.96){activityUpper=true;syncActivityFloor(2)}
@@ -1382,6 +1446,11 @@ function updateActivityLevel(){
  if(activityUpper&&balconyStep!==null){
   if(!activityBalcony&&balconyStep>=.96){activityBalcony=true;syncActivityFloor(3)}
   else if(activityBalcony&&balconyStep<.85){activityBalcony=false;syncActivityFloor(2)}
+ }
+ const basementStep=activityBasementProgress(x,z)
+ if(!activityUpper&&basementStep!==null){
+  if(!activityBelow&&basementStep>=.96){activityBelow=true;syncActivityFloor(-1)}
+  else if(activityBelow&&basementStep<.85){activityBelow=false;syncActivityFloor(1)}
  }
 }
 function free(u,v){
@@ -1396,7 +1465,19 @@ function free(u,v){
   if(!activityBalcony&&currentStair===null&&nextStair!==null&&nextStair>.1)return false
   if(Math.abs(v-activitySouth)<.32&&Math.abs(u-activityX)>doorHalf-.3)return false
   if(!activityBalcony&&activityObstacles.some(([cx,cz,hw,hd])=>Math.abs(u-cx)<hw+.27&&Math.abs(v-cz)<hd+.27))return false
- }else if(u>X(242)&&u<X(365)&&v>Z(65)&&v<activitySouth)return false
+ }else{
+  const currentStair=activityBasementProgress(x,z),nextStair=activityBasementProgress(u,v)
+  if(activityBelow){
+   if(!activityBasementArea(u,v)&&nextStair===null)return false
+   if(activityBasementObstacles.some(([cx,cz,hw,hd])=>Math.abs(u-cx)<hw+.27&&Math.abs(v-cz)<hd+.27))return false
+  }else{
+   if(u>X(242)&&u<X(365)&&v>Z(65)&&v<activitySouth&&!activityGroundArea(u,v)&&nextStair===null)return false
+   if(Math.abs(v-(activityZ-.35))<.32&&Math.abs(u-activityX)>1.03&&Math.abs(u-activityX)<4.45)return false
+   if(Math.abs(v-activitySouth)<.32&&Math.abs(u-activityX)>1.7&&Math.abs(u-activityX)<9.3)return false
+  }
+  if(currentStair!==null&&currentStair>.04&&nextStair===null&&!activityBasementArea(u,v))return false
+  if(!activityBelow&&currentStair===null&&nextStair!==null&&nextStair>.1)return false
+ }
  return !walls.some(([i,j,w,d,diag])=>diag?Math.abs((u-i+v-j)*L)<w&&Math.abs((v-j-u+i)*L)<d:Math.abs(u-i)<w&&Math.abs(v-j)<d)
 }
 let last=performance.now(),previousFrame
@@ -1408,7 +1489,7 @@ function frame(now){
  if(inFloor){
   if(f||s){
    const from=+floorPicker.value,target=tour.move(f,s,speed)
-   if(target!==undefined){floorPicker.value=String(target);if(isContinuousHall())enterContinuousHall();else{loadFloor();tour.arrive(target>from);keys={}}}
+   if(target!==undefined){floorPicker.value=String(target);if(isContinuousActivity())enterContinuousActivity();else{loadFloor();tour.arrive(target>from);keys={}}}
   }
   const floorState=[tour.state,innerWidth,innerHeight].join(',')
   if(floorState!==previousFrame){previousFrame=floorState;tour.render(r)}
