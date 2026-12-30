@@ -8,7 +8,7 @@ export function createFloorTour(buildings, scale) {
  scene.add(new T.HemisphereLight(0xeaf6ff,0x8d8875,2.15))
  const sun=new T.DirectionalLight(0xfff0d7,2);sun.position.set(-15,25,10);scene.add(sun)
  const camera=new T.PerspectiveCamera(69,1,.06,300)
- const choices=[...buildings,{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
+ const choices=[...buildings,{name:'忠孝樓·中央塔樓',boundsPx:[0,0,17,22],floors:7,kind:'tower',historical:true},{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
  let group, signTexture, signMaterial, signGeometry, limits, barriers=[],x=0,z=0,yaw=-Math.PI/2,pitch=0
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
@@ -26,11 +26,21 @@ export function createFloorTour(buildings, scale) {
   signTexture=new T.CanvasTexture(canvas);signTexture.colorSpace=T.SRGBColorSpace
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
   function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
-  const length=T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
-  const depth=T.MathUtils.clamp(Math.min(r-l,e-t)*scale,9,17)
+  const length=b.kind==='tower'?7:T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
+  const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,9,17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
   limits={length,depth}
+  if(b.kind==='tower'){
+   box(0,-.1,-roomDepth/2,length,.2,depth,floor)
+   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.16,3.6,depth,wall);barrier(edge*length/2,-roomDepth/2,.16,depth)}
+   for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
+   box(0,1.45,-1.5-roomDepth,2.1,2.5,.09,trim)
+   box(0,1.45,-1.43-roomDepth,.05,2.4,.04,dark)
+   sign(0,1.49)
+   x=0;z=0;yaw=0;pitch=0;return
+  }
   if(index===choices.length-1){
    // Small signs identify the selected level without implying an actual plan.
    for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.48)

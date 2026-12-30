@@ -1091,9 +1091,13 @@ for(const [i,b] of tour.choices.entries())buildingPicker.add(new Option(b.name,i
 function updateFloors(){
  const building=tour.choices[+buildingPicker.value],count=building.floors,previous=+floorPicker.value||1
  floorPicker.replaceChildren()
- for(let i=building.basements||0;i>=1;i--)floorPicker.add(new Option('B'+i+' 地下樓',-i))
- for(let i=1;i<=count;i++)floorPicker.add(new Option(i+' 樓',i))
- floorPicker.value=String(previous<0?(previous>=-(building.basements||0)?previous:1):Math.min(previous,count))
+ for(let i=building.basements||0;i>=1;i--)floorPicker.add(new Option('B'+i+' 地下樓'+((building.historicalBasements||[]).includes(i)?'（舊圖）':''),-i))
+ for(let i=1;i<=count;i++)floorPicker.add(new Option(i+' 樓'+(building.historical?'（舊圖）':''),i))
+ for(const i of building.historicalFloors||[])floorPicker.add(new Option(i+' 樓（舊圖）',i))
+ const max=Math.max(count,...(building.historicalFloors||[]))
+ const next=previous<0?(previous>=-(building.basements||0)?previous:1):Math.min(previous,max)
+ floorPicker.value=String(next)
+ if(!floorPicker.value)floorPicker.value='1'
 }
 function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);previousFrame=undefined}
 buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();buildingPicker.blur()}

@@ -18,7 +18,10 @@
       355
     ],
     "floors": 5,
-    "basements": 1
+    "basements": 2,
+    "historicalBasements": [
+      2
+    ]
   },
   {
     "name": "忠孝樓·東棟",
@@ -28,7 +31,12 @@
       544,
       355
     ],
-    "floors": 5
+    "floors": 5,
+    "basements": 2,
+    "historicalBasements": [
+      1,
+      2
+    ]
   },
   {
     "name": "雁翔樓",
@@ -38,7 +46,10 @@
       296,
       303
     ],
-    "floors": 5
+    "floors": 5,
+    "historicalFloors": [
+      6
+    ]
   },
   {
     "name": "四維樓",
@@ -48,7 +59,11 @@
       365,
       150
     ],
-    "floors": 3
+    "floors": 3,
+    "basements": 1,
+    "historicalBasements": [
+      1
+    ]
   },
   {
     "name": "信義樓",

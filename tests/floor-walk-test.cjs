@@ -17,8 +17,8 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   const key=(code,type)=>document.body.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}))
   const run=[]
   for(const [i,b] of floorTest.choices.entries()){
-   if(i===floorTest.choices.length-1)continue // Parking has no classrooms.
-   for(const level of [1,...(b.basements?[-1]:[])]){
+   if(i===floorTest.choices.length-1||b.kind==='tower')continue // Neither has classrooms.
+   for(const level of [1,...Array.from({length:b.basements||0},(_,n)=>-n-1)]){
     building.value=String(i);building.dispatchEvent(new Event('change'))
     floor.value=String(level);floor.dispatchEvent(new Event('change'))
     tick(time+=76);key('KeyW','keydown');tick(time+=76)
