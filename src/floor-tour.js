@@ -501,6 +501,9 @@ export function createFloorTour(buildings, scale) {
     box(cx,1.93,-1.68,bw,1.2,.04,board)
     for(const yy of [1.31,2.55])box(cx,yy,-1.7,bw+.12,.06,.09,trim)
     for(const xx of [-1,1])box(cx+xx*bw/2,1.93,-1.7,.06,1.25,.09,trim)
+    // A central panel seam and shallow chalk ledge follow the visible board detail.
+    box(cx,1.93,-1.713,.025,1.18,.025,dark)
+    box(cx,1.27,-1.76,bw+.12,.045,.16,trim)
     for(const dx of [-.24,.24])for(const dz of [-.25,.25]){
      const tx=cx+dx*span,tz=mid+dz*roomDepth
      box(tx,.73,tz,1.1,.09,.55,wood)

@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.54
+# 家齊高中校園漫遊 v0.55
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.55 黑板細節
+
+參考[校方活動照片](https://www.ccsh.tn.edu.tw/album/event1-6.jpg)，為示意黑板加上中央分板線與底部粉筆槽；尺寸和所在教室未實測。
 
 ## v0.54 教室黑板
 
