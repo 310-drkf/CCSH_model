@@ -1,6 +1,6 @@
 # 家齊高中校園漫遊 v0.28
 
-[開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+[開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
 
 ## v0.28 樓層選單收合
 
