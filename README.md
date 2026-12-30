@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.42
+# 家齊高中校園漫遊 v0.43
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.43 四維樓活動中心入口
+
+參考[運動部場館頁照片](https://iplay.sports.gov.tw/GymInfo/IndexPrint/6121)，補上四維樓活動中心的灰色入口、兩側斜梯、弧形階梯與簡化鳥形圖案；選擇「活動中心 · 四維樓入口」可查看。從兩側斜梯走到頂端，可按 E 或點按進入二樓禮堂示意，返回室外會回到原位置。照片日期及現況未確認，尺寸、圖案與動線皆為估計；頂端入口連接的是獨立示意場景。
 
 ## v0.42 籃球架細節
 

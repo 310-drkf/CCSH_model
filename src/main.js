@@ -753,6 +753,8 @@ const field=new T.Mesh(new T.PlaneGeometry(fieldW,fieldD),new T.MeshStandardMate
 field.rotation.x=-Math.PI/2;field.position.set(fieldX,.018,fieldZ);field.receiveShadow=true;scene.add(field)
 // Landings and treads share their geometry with the walking surface.
 const terraces=[]
+const activityX=X((296+365)/2),activityZ=Z(150)+2.3
+const activitySteps=[[5.4,.1],[5,.2],[4.6,.3],[4.2,.4],[3.8,.5],[3.4,.6]]
 function terrace(x,z,w,d,h,color){
  box(x,h/2,z,w,h,d,color)
  terraces.push([x,z,w/2,d/2,h])
@@ -760,8 +762,61 @@ function terrace(x,z,w,d,h,color){
 function elevation(x,z){
  let h=plazaHeight(x,z)
  for(const [cx,cz,w,d,y] of terraces)if(Math.abs(x-cx)<=w&&Math.abs(z-cz)<=d)h=Math.max(h,y)
+ if(z>=activityZ)for(const [radius,y] of activitySteps)if(Math.hypot(x-activityX,z-activityZ)<=radius)h=Math.max(h,y)
+ for(const side of [-1,1]){
+  const outer=activityX+side*12,inner=activityX+side*4.1,t=(x-outer)/(inner-outer)
+  if(t>=0&&t<=1&&Math.abs(z-(activityZ-.8))<=.725)h=Math.max(h,.5+3.05*t)
+ }
  return h
 }
+// Sports Ministry venue photos show the south-facing activity centre entrance.
+// The photographs are historical; dimensions and relief details are estimates.
+const activityGray=0x8c908c,activityTrim=0xc3c4ba
+// Only the exposed part of this facade lies east of the adjoining wing.
+box(activityX,9.25,activityZ-.42,24.5,3.55,.12,0xe1e2d9)
+for(const side of [-1,1]){
+ box(activityX+side*7.1,9.25,activityZ-.32,5.1,1.05,.08,0x637480)
+ for(const d of [-1.68,0,1.68])box(activityX+side*7.1+d,9.25,activityZ-.25,.055,1.08,.05,activityTrim)
+}
+box(activityX,1.65,activityZ-.35,8.2,3.3,.35,activityGray)
+box(activityX,1.35,activityZ-.14,5.5,2.5,.08,0x303b3b)
+for(const dx of [-2.65,-1.33,0,1.33,2.65])box(activityX+dx,1.35,activityZ-.08,.06,2.5,.06,activityTrim)
+for(const yy of [.12,2.58])box(activityX,yy,activityZ-.08,5.4,.07,.06,activityTrim)
+box(activityX,3.14,activityZ-.11,8.15,.5,.12,activityGray)
+lettering('四維樓',activityX-gate,3.16,activityZ-.035,4.3,.45,'#c8a768')
+block(activityX,activityZ-.2,8.2,.4)
+for(const side of [-1,1]){
+ const inner=activityX+side*4.1,outer=activityX+side*12
+ const support=new T.Shape();support.moveTo(outer,0);support.lineTo(inner,0);support.lineTo(inner,3.55);support.lineTo(outer,.5);support.closePath()
+ const supportMesh=new T.Mesh(new T.ExtrudeGeometry(support,{depth:1.45,bevelEnabled:false}),new T.MeshStandardMaterial({color:activityGray}))
+ supportMesh.position.z=activityZ-1.525;supportMesh.castShadow=supportMesh.receiveShadow=true;scene.add(supportMesh)
+ slopingRun(outer,inner,.5,3.55,activityZ-.8,.18,1.45,activityTrim)
+ slopingRun(outer,inner,1.53,4.58,activityZ-.05,.055,.06,0x777e7b)
+ for(let j=0;j<12;j++){
+  const t=(j+.5)/12,xx=outer+(inner-outer)*t,yy=.5+3.05*t
+  box(xx,yy+.07,activityZ-.8,Math.abs(outer-inner)/12,.11,1.45,activityTrim)
+ }
+ for(let j=0;j<9;j++){
+  const t=j/8,xx=outer+(inner-outer)*t,yy=.5+3.05*t
+  box(xx,yy+.53,activityZ-.05,.055,1.05,.06,0x777e7b)
+ }
+ // Stop at the closed facade; the landing prompt opens the schematic interior.
+ block(inner,activityZ-.8,.12,1.45)
+}
+const activityStepGeo=new T.CylinderGeometry(1,1,1,40,1,false,-Math.PI/2,Math.PI)
+for(const [radius,y] of activitySteps)box(activityX,y/2,activityZ,radius,y,radius,0xaaa9a1,activityStepGeo)
+// A simplified painted bird motif, rather than a copy of the venue photograph.
+const muralCanvas=document.createElement('canvas');muralCanvas.width=512;muralCanvas.height=384
+const ma=muralCanvas.getContext('2d');ma.fillStyle='#166b53';ma.fillRect(0,0,512,384)
+ma.strokeStyle='#d9ae61';ma.lineWidth=23
+for(let i=0;i<3;i++){ma.beginPath();ma.moveTo(280,190+i*20);ma.bezierCurveTo(370,130+i*15,425,80+i*20,512,65+i*33);ma.stroke()}
+ma.fillStyle='#f4f0dc';ma.beginPath();ma.ellipse(223,189,82,74,-.38,0,Math.PI*2);ma.fill()
+ma.fillStyle='#cfa45d';ma.beginPath();ma.moveTo(198,173);ma.quadraticCurveTo(254,112,330,125);ma.quadraticCurveTo(290,196,217,210);ma.closePath();ma.fill()
+ma.strokeStyle='#faf6de';ma.lineWidth=18;ma.beginPath();ma.arc(222,185,94,.16,2.68);ma.stroke()
+ma.fillStyle='#f0e8d0';ma.fillRect(0,360,512,24)
+const muralMap=new T.CanvasTexture(muralCanvas);muralMap.colorSpace=T.SRGBColorSpace
+const mural=new T.Mesh(new T.PlaneGeometry(4.1,3.05),new T.MeshBasicMaterial({map:muralMap}))
+mural.position.set(activityX,7.35,activityZ-.15);scene.add(mural)
 for(let i=0;i<6;i++){
  box(2,.15*(i+1)+.005,28.67+i*.32,23,.011,.045,0xccc8bf)
  box(2,.15*(i+1)+.005,34.69-i*.32,17,.011,.045,0xccc8bf)
@@ -1082,7 +1137,8 @@ const views=[
  ['操場 · 跑道與球場',-2,7.2,0,-Math.PI/2,62],
  ['南側直道 · 朝西',36,25,Math.PI/2,-.14,5.8],
  ['東彎 · 俯看分道',12,-8,-2.32,-.86,28],
- ['西彎 · 俯看分道',-14,-8,2.32,-.86,28]]
+ ['西彎 · 俯看分道',-14,-8,2.32,-.86,28],
+ ['活動中心 · 四維樓入口',X((296+365)/2),-5,0,.18]]
 const picker=document.querySelector('#view-picker')
 // Preserve the saved numeric view IDs while putting the new route first.
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
@@ -1103,6 +1159,11 @@ for(const [g,items] of batches){
 }
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
+const activityButton=document.querySelector('#activity-enter')
+function nearActivityStair(u,v){
+ if(Math.abs(v-(activityZ-.8))>.725)return false
+ return [-1,1].some(side=>{const t=(u-(activityX+side*12))/(-side*7.9);return t>=.82&&t<=1})
+}
 const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
 let inFloor=false
 const floorToggle=document.querySelector('#floor-toggle'),floorNote=document.querySelector('#floor-note')
@@ -1134,6 +1195,12 @@ floorPicker.onchange=()=>{if(inFloor)loadFloor();else updateFloorNote();floorPic
 updateFloors();updateFloorNote()
 document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();inFloor=true;document.body.classList.add('inside');keys={};loadFloor();document.querySelector('#enter-floor').blur()}
 document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
+function enterActivity(){
+ if(inFloor||topView||!nearActivityStair(x,z))return
+ buildingPicker.value=String(buildings.findIndex(b=>b.name==='四維樓'));updateFloors();floorPicker.value='2'
+ inFloor=true;document.body.classList.add('inside');keys={};loadFloor();tour.arrive(true);activityButton.blur()
+}
+activityButton.onclick=enterActivity
 
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,drag,keys={}
 const overhead=new T.OrthographicCamera(-1,1,1,-1,.1,500)
@@ -1153,7 +1220,7 @@ document.querySelectorAll('footer button:not(#mode):not(#exit-floor)').forEach((
  lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
-onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle()}
+onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterActivity()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
 for(const b of document.querySelectorAll('#pad button')){
@@ -1185,7 +1252,9 @@ function frame(now){
  const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
+ activityButton.hidden=topView||!nearActivityStair(x,z)
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
+ activityButton.hidden=!nearActivityStair(x,z)
  if(f||s)lookout=0;cam.position.set(x,lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
