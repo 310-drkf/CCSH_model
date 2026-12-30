@@ -33,3 +33,7 @@
 ## 靜止時停止樓層場景重繪
 
 室外場景已依相機狀態避免靜止重繪；新增獨立樓層場景時也要包含位置、視角及畫面尺寸在狀態中，切換樓層後清除上一狀態。適用於靜態 Three.js 導覽，以減少閒置時 GPU 工作；動畫場景不能直接套用。測試攔截 WebGL 繪製次數，確認靜止不重繪、移動時仍有繪製。
+
+## GitHub CLI 與 Git 認證
+
+Git Credential Manager 不一定能取用已登入的 GitHub CLI 憑證；先檢查 `gh auth status`，再只對該次 Git 命令使用 `gh auth git-credential`，可避免變更全域設定。適用於 GitHub CLI 已登入、一般 HTTPS 推送卻要求使用者名稱的環境；不要輸出或保存 token。
