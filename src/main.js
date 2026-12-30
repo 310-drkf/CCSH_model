@@ -824,6 +824,10 @@ for(let k=1;k<=4;k++){
  const y=k*3.7
  localBox(0,y-.15,.84,11.8,.3,2.02,cream)
  localBox(0,y-.36,1.7,11.85,.13,.22,stone)
+ // Plaza photograph: exposed linear fixtures and supports below the gallery.
+ localBox(0,y-.33,.42,9.4,.045,.06,0x72766f)
+ localBox(0,y-.34,1.12,7.8,.035,.09,0xf5f0df)
+ for(const u of [-3.8,3.8])localBox(u,y-.41,.85,.15,.21,1.75,cream)
  if(k===4)break
  localBox(0,y+1.93,.07,8,1.65,.14,glass)
  for(let j=-5;j<=5;j++)localBox(j*.79,y+1.93,.16,.06,1.68,.06,white)

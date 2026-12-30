@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.28
+# 家齊高中校園漫遊 v0.29
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.29 圖書館入口走廊
+
+參考校方[廣場正面照片](https://www.ccsh.tn.edu.tw/album/event3-1.jpg)可見的走廊底部線形管線與樑，為圖書館入口上方加上簡化構件；構件的位置和尺寸依模型比例估算。
 
 ## v0.28 樓層選單收合
 
