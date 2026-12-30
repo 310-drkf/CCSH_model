@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.55
+# 家齊高中校園漫遊 v0.56
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.56 樓層用途提示
+
+依校方 [115 學年度配置圖](https://www.ccsh.tn.edu.tw/01_news_view.aspx?news=20260722113525248&page=6)，在信義樓一、二樓、仁愛樓一樓及忠孝樓西棟一、四樓顯示圖上標示的班級或服務空間。圖面不能確定示意房間的真實位置；用途也可能隨學年度變動。
 
 ## v0.55 黑板細節
 

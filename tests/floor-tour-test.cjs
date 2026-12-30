@@ -30,6 +30,11 @@ const {pathToFileURL}=require('node:url')
    await page.locator('#floor-picker').selectOption(level)
    assert.match(await page.locator('#floor-note').textContent(),/舊圖/)
   }
+  for(const [level,use] of Object.entries(b.uses115||{})){
+   await page.locator('#floor-picker').selectOption(level)
+   assert.match(await page.locator('#floor-note').textContent(),new RegExp('115 學年度圖標示'+use))
+   assert.match(await page.locator('#floor-note').textContent(),/房間位置為示意/)
+  }
   await page.locator('#floor-picker').selectOption(String(b.floors))
  }
  await page.locator('#building-picker').selectOption('1')
@@ -70,6 +75,10 @@ const {pathToFileURL}=require('node:url')
  const mobile=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true})
  await mobile.goto(pathToFileURL(process.cwd()+'/index.html').href)
  await mobile.locator('#enter-floor').click()
+ await mobile.locator('#building-picker').selectOption('5')
+ await mobile.locator('#floor-picker').selectOption('1')
+ assert.match(await mobile.locator('#floor-note').textContent(),/115 學年度圖標示高一 1 至 6 班教室/)
+ assert.ok((await mobile.locator('#floor-panel').boundingBox()).y+(await mobile.locator('#floor-panel').boundingBox()).height<568,'floor note should fit on the narrow screen')
  assert.match(await mobile.locator('#floor-note').textContent(),/WASD/)
  await mobile.locator('#floor-toggle').click()
  assert.equal(await mobile.locator('#floor-toggle').getAttribute('aria-expanded'),'false')
