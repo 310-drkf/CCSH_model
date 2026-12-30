@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.22
+# 家齊高中校園漫遊 v0.23
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+
+## v0.23 廣場側外觀
+
+依校方[學生活動相簿的廣場照片](https://www.ccsh.tn.edu.tw/album/event3-2.jpg)，調整信義樓廣場側窗面色調，並在上層走廊示意照片中的淺色冷氣室外機與金屬護籠。照片未能辨識全部設備位置，因此數量、間距與尺寸仍為推估；照片未嵌入模型。
 
 ## v0.22 樓層導覽
 

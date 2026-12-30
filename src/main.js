@@ -160,7 +160,7 @@ for(const [name,l,t,b,e,n] of roofs){
  face(u+sign*(span/2-.63),1.48,.25,.91,2.82,.08,0x654c39)
  face(u+sign*(span/2-.63),2.33,.31,.71,.58,.055,0xb2aa96)
  }
- face(u,1.98,.28,span-2.3,1.83,.09,0x988d79)
+ face(u,1.98,.28,span-2.3,1.83,.09,0x839393)
  for(let a=0;a<14;a++)face(u+(a-6.5)*.21,1.87,.35,.09,1.46,.05,0xc9bfa9)
  face(u,2.58,.36,span-2.3,.08,.06,white)
  face(u-span/2+.16,1.85,depth-.09,.34,3.7,.51,wall)
@@ -168,6 +168,15 @@ for(const [name,l,t,b,e,n] of roofs){
  face(u,.37,depth,span,.74,.2,wall)
  for(let a=0;a<3;a++)face(u,.78+a*.16,depth,span,.039,.05,0x77786d)
  for(let a=0;a<6;a++)face(u+(a-2.5)*span/6,.93,depth,.038,.37,.05,0x77786d)
+ // School plaza photo: small metal cages and pale AC units on the balcony.
+ // Spacing is illustrative; the photograph does not reveal every bay.
+ if(j%3===1){
+  const ac=u+span*.2
+  face(ac,1.23,depth+.19,.95,.65,.37,0xd9ddd7)
+  face(ac,1.23,depth+.39,.73,.46,.035,0x818b88)
+  for(let bar=-2;bar<=2;bar++)face(ac+bar*.18,1.24,depth+.43,.025,.7,.025,0xc0c4be)
+  for(const h of [.88,1.6])face(ac,h,depth+.43,1.02,.035,.035,0xc0c4be)
+ }
  }
  if(k===3)for(const q of [-1,1]){
  face(u+q*span/4,3.71,depth,span/2,.8,.23,wall)
