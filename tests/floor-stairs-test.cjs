@@ -57,7 +57,6 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   enter(5,-1);const garage=walk(1)
   enter(2,-1);const eastGarage=walk(1)
   enter(3,5);const historical=walk(1)
-  enter(4,2);const auditorium=walk(1)
   enter(4,-1);const dance=walk(1)
   enter(6,2);const reading=walk(1)
   enter(6,1);const library=walk(1)
@@ -67,7 +66,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   enter(0,4);const top=walk(1)
   enter(1,-2);const bottom=walk(-1)
   const danceEntry=enterDance(),tableArea=enterTableArea(),car=vehicle(-2),scooter=vehicle(-1)
-  return {up,down,basement,garage,eastGarage,historical,auditorium,dance,reading,library,cooking,tower,parking,top,bottom,danceEntry,tableArea,car,scooter}
+  return {up,down,basement,garage,eastGarage,historical,dance,reading,library,cooking,tower,parking,top,bottom,danceEntry,tableArea,car,scooter}
  })
  assert.equal(results.up.floor,2);assert.ok(results.up.max>2.5,'camera ascends the steps')
  assert.equal(results.down,1,'can descend to the previous floor')
@@ -75,7 +74,6 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  assert.equal(results.garage.floor,1,'historical garage stairs reach the ground floor')
  assert.equal(results.eastGarage.floor,1,'east basement stairs reach the ground floor')
  assert.equal(results.historical.floor,6,'historical upper floor is reachable')
- assert.equal(results.auditorium.floor,3,'auditorium stairs reach the next level')
  assert.equal(results.dance.floor,1,'activity basement stairs reach the ground floor')
  assert.equal(results.reading.floor,3,'reading room stairs reach the next level')
  assert.equal(results.library.floor,2,'library stairs reach the reading room level')

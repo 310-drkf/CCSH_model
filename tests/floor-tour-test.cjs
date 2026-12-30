@@ -35,6 +35,11 @@ const {pathToFileURL}=require('node:url')
    assert.match(await page.locator('#floor-note').textContent(),new RegExp('115 學年度圖標示'+use))
    assert.match(await page.locator('#floor-note').textContent(),/房間位置為示意/)
   }
+  for(const [level,use] of Object.entries(b.schematicUses||{})){
+   assert.ok((await page.locator('#floor-picker option[value="'+level+'"]').textContent()).includes(use+'示意'))
+   await page.locator('#floor-picker').selectOption(level)
+   assert.ok((await page.locator('#floor-note').textContent()).includes(use+'位置及樓層為示意'))
+  }
   await page.locator('#floor-picker').selectOption(String(b.floors))
  }
  await page.locator('#building-picker').selectOption('1')
@@ -64,9 +69,15 @@ const {pathToFileURL}=require('node:url')
  assert.equal(await page.locator('#floor-picker option').count(),7)
  await page.locator('#building-picker').selectOption(String(buildings.length+1))
  assert.equal(await page.locator('#floor-picker option').count(),3)
- for(const [building,level] of [['6','2'],['6','1'],['4','2'],['4','-1'],['9','1'],['1','-2'],['1','-1']]){
+ for(const [building,level] of [['6','2'],['6','1'],['4','2'],['4','3'],['4','-1'],['9','1'],['1','-2'],['1','-1']]){
   await page.locator('#building-picker').selectOption(building)
   await page.locator('#floor-picker').selectOption(level)
+  if(building==='4'&&['2','3'].includes(level)){
+   if(await page.locator('body').evaluate(e=>e.classList.contains('inside')))await page.locator('#floor-picker').selectOption(level)
+   else await page.locator('#enter-floor').click()
+   assert.equal(await page.locator('body').evaluate(e=>e.classList.contains('inside')),false,'activity hall belongs to the outdoor scene')
+  }
+  else if(!(await page.locator('body').evaluate(e=>e.classList.contains('inside'))))await page.locator('#enter-floor').click()
   await page.locator('body > canvas').last().screenshot()
  }
  await page.locator('#exit-floor').click()

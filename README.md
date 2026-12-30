@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.59
+# 家齊高中校園漫遊 v0.60
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.60 四維樓連續空間
+
+從操場走上四維樓兩側外梯，可直接走進二樓禮堂，無需按鍵或切換場景；禮堂左側樓梯連接示意上層看臺。依使用者提供的[場館照片](https://iplay.sports.gov.tw/GymInfo/IndexPrint/6121)調整舞臺、座椅、側窗、欄杆及地坪。樓梯、看臺位置與樓層仍為估計；一樓及地下室目前仍使用獨立示意場景。另參考[使用者提供的校園漫遊](https://timcsy.github.io/CCSH_model/)檢視連續動線。
 
 ## v0.59 集會座椅
 
