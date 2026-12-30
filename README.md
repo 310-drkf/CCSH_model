@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.32
+# 家齊高中校園漫遊 v0.33
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.33 四維樓禮堂示意
+
+[校方舊版平面分布圖](https://web.archive.org/web/20250822152535/http://www.ccsh.tn.edu.tw/upload/%E6%A0%A1%E5%9C%92%E5%B9%B3%E9%9D%A2%E5%9C%96.pdf)標示四維樓二樓禮堂、舞臺及看臺。依此將二樓改成禮堂示意，加入木地板、舞臺、座位與上層欄杆，並保留樓梯通行；選單註明「禮堂・舊圖」。[校方活動照片](https://www.ccsh.tn.edu.tw/album/event6-1.jpg)提供木地板及集會空間的視覺參考，但無法單憑照片確認拍攝樓層或內部尺寸，模型配置與現況仍待核對。
 
 ## v0.32 樓梯與室內材質
 

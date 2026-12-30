@@ -13,6 +13,7 @@ export function createFloorTour(buildings, scale) {
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
  const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
+ const hallWood=mat(0xc49a69), seat=mat(0x855751), curtain=mat(0x8b666a)
  const lamp=new T.MeshStandardMaterial({color:0xfff4dd,emissive:0xf5e4c2,emissiveIntensity:.55,roughness:.65})
  const tileCanvas=document.createElement('canvas');tileCanvas.width=tileCanvas.height=512
  const tileCtx=tileCanvas.getContext('2d');tileCtx.fillStyle='#dedbd1';tileCtx.fillRect(0,0,512,512)
@@ -44,6 +45,15 @@ export function createFloorTour(buildings, scale) {
  const pa=plaster.getContext('2d');pa.fillStyle='#efede5';pa.fillRect(0,0,128,128)
  for(let i=0;i<900;i++){const x=(i*47)%128,y=(i*71+Math.floor(i/128)*17)%128;pa.fillStyle=i%3?'rgba(115,112,100,.035)':'rgba(255,255,255,.12)';pa.fillRect(x,y,1,1)}
  const wallMap=new T.CanvasTexture(plaster);wallMap.colorSpace=T.SRGBColorSpace;wallMap.wrapS=wallMap.wrapT=T.RepeatWrapping;wallMap.repeat.set(2,2);wall.map=wallMap
+ const planks=document.createElement('canvas');planks.width=planks.height=512
+ const wa=planks.getContext('2d');wa.fillStyle='#cca97c';wa.fillRect(0,0,512,512)
+ for(let row=0;row<16;row++){
+  const y=row*32;wa.fillStyle=row%2?'#d5b58b':'#cda87b';wa.fillRect(0,y,512,31)
+  wa.fillStyle='rgba(80,52,30,.16)';wa.fillRect(0,y,512,1)
+  for(let j=0;j<3;j++)wa.fillRect(((j*190+row*83)%512),y,1,31)
+  for(let j=0;j<10;j++){const yy=y+3+(j*7)%25;wa.fillStyle='rgba(92,62,39,.055)';wa.fillRect((j*91+row*43)%512,yy,75,1)}
+ }
+ const woodMap=new T.CanvasTexture(planks);woodMap.colorSpace=T.SRGBColorSpace;woodMap.wrapS=woodMap.wrapT=T.RepeatWrapping;woodMap.repeat.set(8,4);hallWood.map=woodMap;hallWood.color.set(0xffffff)
  const geo=new T.BoxGeometry()
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
@@ -59,7 +69,7 @@ export function createFloorTour(buildings, scale) {
   signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
   function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
   const length=b.kind==='tower'?7:T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
-  const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,9,17)
+  const depth=b.kind==='tower'?8:T.MathUtils.clamp(Math.min(r-l,e-t)*scale,b.name==='四維樓'&&level===2?20:9,b.name==='四維樓'&&level===2?32:17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
   limits={length,depth}
@@ -111,6 +121,34 @@ export function createFloorTour(buildings, scale) {
    box(0,1.45,-1.5-roomDepth,2.1,2.5,.09,trim)
    box(0,1.45,-1.43-roomDepth,.05,2.4,.04,dark)
    sign(0,1.49)
+   x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
+  }
+  if(b.name==='四維樓'&&level===2){
+   // The archived school map names a second-floor auditorium. Geometry is schematic.
+   box(0,-.1,-roomDepth/2,length,.2,depth,hallWood)
+   box(0,5.6,-roomDepth/2,length,.2,depth,wall)
+   ends(wall)
+   for(const edge of [-1,1])box(edge*length/2,4.6,-roomDepth/2,.16,2,depth,wall)
+   for(const side of [1.6,-1.6-roomDepth]){box(0,2.8,side,length,5.6,.16,wall);barrier(0,side,length,.16)}
+   // Warm stage flooring, curtains, and a simple screen.
+   box(-length/2+4,.04,mid,7,.08,Math.min(10,roomDepth-1),hallWood)
+   box(-length/2+.12,2.7,mid,.12,5.4,Math.min(10,roomDepth),curtain)
+   box(-length/2+.22,3.1,mid,.07,2.2,4.6,wall)
+   const rows=Math.min(9,Math.floor((roomDepth-4)/2))
+   for(let row=0;row<rows;row++){
+    const zz=-3.2-row*2,lo=-length/2+9,hi=length/2-2
+    for(let xx=lo;xx<hi;xx+=1.1){
+     box(xx,.42,zz,.78,.12,.64,seat);box(xx,.77,zz-.29,.78,.64,.1,seat)
+     for(const side of [-1,1])box(xx+side*.29,.19,zz,.06,.38,.5,dark)
+    }
+    barrier((lo+hi)/2,zz,hi-lo,.75)
+   }
+   // Balcony rail and warm linear luminaires suggest the scale in public photos.
+   box(1,3.55,-1.6-roomDepth+.65,length-2,.16,1.3,hallWood)
+   box(1,4.45,-1.6-roomDepth+1.25,length-2,.06,.06,dark)
+   for(let xx=-length/2+1;xx<length/2;xx+=2.4)box(xx,4,-1.6-roomDepth+1.25,.06,.9,.06,dark)
+   for(let xx=-length/2+4;xx<length/2;xx+=5)for(const zz of [-3.5,-roomDepth/2-1.6,-roomDepth])box(xx,5.48,zz,1,.045,.35,lamp)
+   for(let xx=-length/2+5;xx<length/2;xx+=14)sign(xx,1.49)
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
   if(index===choices.length-1){

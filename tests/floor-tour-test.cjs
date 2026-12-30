@@ -19,6 +19,7 @@ const {pathToFileURL}=require('node:url')
   assert.equal(await page.locator('#floor-picker option').count(),b.floors+(b.basements||0)+(b.historicalFloors||[]).length,b.name)
   for(const level of b.historicalBasements||[])assert.match(await page.locator('#floor-picker option[value="-'+level+'"]').textContent(),/舊圖/)
   for(const level of b.historicalFloors||[])assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),/舊圖/)
+  for(const [level,use] of Object.entries(b.historicalUses||{}))assert.match(await page.locator('#floor-picker option[value="'+level+'"]').textContent(),new RegExp(use+'・舊圖'))
   await page.locator('#floor-picker').selectOption(String(b.floors))
  }
  await page.locator('#building-picker').selectOption('1')

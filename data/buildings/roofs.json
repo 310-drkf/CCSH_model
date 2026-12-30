@@ -63,7 +63,10 @@
     "basements": 1,
     "historicalBasements": [
       1
-    ]
+    ],
+    "historicalUses": {
+      "2": "禮堂"
+    }
   },
   {
     "name": "信義樓",
