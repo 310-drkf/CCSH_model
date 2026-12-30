@@ -66,7 +66,7 @@ export function createFloorTour(buildings, scale) {
  }
  const woodMap=new T.CanvasTexture(planks);woodMap.colorSpace=T.SRGBColorSpace;woodMap.wrapS=woodMap.wrapT=T.RepeatWrapping;woodMap.repeat.set(8,4);hallWood.map=woodMap;hallWood.color.set(0xffffff)
  const geo=new T.BoxGeometry()
- function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=y<3.4&&(y>.1||h>.3)&&h<3.3&&m!==contact;group.add(o);return o}
+ function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=(m===wood&&y<=1.1)||(m===dark&&y<=1.2&&h<1)||m===seat;group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
   if(group){scene.remove(group);group.traverse(object=>{if(object.isInstancedMesh)object.dispose()});group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[]}

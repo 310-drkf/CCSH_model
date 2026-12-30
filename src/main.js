@@ -1102,7 +1102,7 @@ function updateFloors(){
 function updateFloorNote(){
  const b=tour.choices[+buildingPicker.value],level=+floorPicker.value
  const historical=b.historical||(b.historicalUses||{})[level]||(level<0?(b.historicalBasements||[]).includes(-level):(b.historicalFloors||[]).includes(level))
- floorNote.textContent='室內與樓梯為示意。'+(historical?'此樓層或用途依舊圖，現況待核對。':'')+' 走廊盡頭可上下樓；拖曳環顧。'
+ floorNote.textContent='室內與樓梯為示意。'+(historical?'此樓層或用途依舊圖，現況待核對。':'')+' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。'
 }
 function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
 buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();else updateFloorNote();buildingPicker.blur()}
