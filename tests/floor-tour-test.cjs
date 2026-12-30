@@ -5,6 +5,7 @@ const {pathToFileURL}=require('node:url')
 ;(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
  const page=await browser.newPage({viewport:{width:1100,height:700}}),errors=[]
  page.on('pageerror',error=>errors.push(error.message))
+ page.on('console',message=>{if(message.type()==='error')errors.push(message.text())})
  await page.addInitScript(()=>{
   window.__drawCalls=0
   for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){

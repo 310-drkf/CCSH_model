@@ -26,7 +26,15 @@ export function createFloorTour(buildings, scale) {
   tileCtx.fillRect(col*64+1,row*64+1,62,62)
  }
  const floorMap=new T.CanvasTexture(tileCanvas);floorMap.colorSpace=T.SRGBColorSpace
- floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.repeat.set(10,4);floor.map=floorMap;floor.color.set(0xffffff);readingFloor.map=floorMap
+ floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floor.map=floorMap;floor.color.set(0xffffff);readingFloor.map=floorMap
+ // Project the floor grid in metres so small landings and large halls have the same tile scale.
+ for(const material of [floor,readingFloor]){
+  material.customProgramCacheKey=()=> 'interior-floor-world-uv'
+  material.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+   #ifdef USE_MAP
+    vMapUv=(modelMatrix*vec4(position,1.0)).xz/3.2;
+   #endif`)}
+ }
  // Soft, procedural daylight and foliage keep unverified views illustrative.
  const view=document.createElement('canvas');view.width=512;view.height=256
  const va=view.getContext('2d'),gradient=va.createLinearGradient(0,0,0,256)
