@@ -21,6 +21,7 @@ export function createFloorTour(buildings, scale) {
  const vehicleColors=[0xb5c0bc,0x718d93,0x9d7771,0x89948a].map(mat)
  const steel=new T.MeshStandardMaterial({color:0xc3cfca,metalness:.12,roughness:.42}),cooktop=mat(0x424e50)
  const bookColors=[0x5c7880,0x9b7467,0x6d806a,0xc2a77b,0x7b6c70,0xc5bdb1].map(mat)
+ const ceiling=new T.MeshStandardMaterial({color:0xe7e8e0,emissive:0xe7e4d9,emissiveIntensity:.16,roughness:.92}),ceilingGrid=mat(0xc7c8c0)
  const lamp=new T.MeshStandardMaterial({color:0xfff4dd,emissive:0xf5e4c2,emissiveIntensity:.55,roughness:.65})
  const tileCanvas=document.createElement('canvas');tileCanvas.width=tileCanvas.height=512
  const tileCtx=tileCanvas.getContext('2d');tileCtx.fillStyle='#dedbd1';tileCtx.fillRect(0,0,512,512)
@@ -132,7 +133,7 @@ export function createFloorTour(buildings, scale) {
    // Enclose both flights so the standalone schematic is an interior stairwell.
    const midX=length/2+4.25
    for(const side of [-1,1])box(midX,1.8,side*1.65,8.5,11,.15,wall)
-   box(midX,7.25,0,8.5,.15,3.45,wall)
+   box(midX,7.25,0,8.5,.15,3.45,ceiling)
    box(length/2+8.5,1.8,0,.15,11,3.4,wall)
    for(let i=0;i<3;i++)box(length/2+1.4+i*2.5,7.14,0,1.15,.04,.34,lamp)
    for(const [dir,cz,target] of [[-1,-.8,nextDown],[1,.8,nextUp]]){
@@ -161,7 +162,7 @@ export function createFloorTour(buildings, scale) {
   stairs()
   if(b.kind==='tower'){
    box(0,-.1,-roomDepth/2,length,.2,depth,floor)
-   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   box(0,3.65,-roomDepth/2,length,.2,depth,ceiling)
    ends(wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
    box(0,1.45,-1.5-roomDepth,2.1,2.5,.09,trim)
@@ -172,7 +173,7 @@ export function createFloorTour(buildings, scale) {
   if(specialHall){
    // The archived school map names a second-floor auditorium. Geometry is schematic.
    box(0,-.1,-roomDepth/2,length,.2,depth,hallWood)
-   box(0,5.6,-roomDepth/2,length,.2,depth,wall)
+   box(0,5.6,-roomDepth/2,length,.2,depth,ceiling)
    ends(wall)
    for(const edge of [-1,1])box(edge*length/2,4.6,-roomDepth/2,.16,2,depth,wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,2.8,side,length,5.6,.16,wall);barrier(0,side,length,.16)}
@@ -200,10 +201,20 @@ export function createFloorTour(buildings, scale) {
   if(readingRoom){
    // The archived plan labels library and reading areas; their layout is illustrative.
    box(0,-.1,-roomDepth/2,length,.2,depth,readingFloor)
-   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   box(0,3.65,-roomDepth/2,length,.2,depth,ceiling)
    ends(wall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,wall);barrier(0,side,length,.16)}
    for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.4,-roomDepth/2-1.6,-roomDepth])box(xx,3.53,zz,1.2,.04,.36,lamp)
+   for(let xx=-length/2+2;xx<length/2;xx+=2.4)box(xx,3.535,-roomDepth/2,.025,.01,depth,ceilingGrid)
+   for(let zz=-1.6-roomDepth+2;zz<1.6;zz+=2.4)box(0,3.535,zz,length,.01,.025,ceilingGrid)
+   // Stationary fans and ceiling panels reference the public library activity photo.
+   for(let xx=-length/2+5;xx<length/2-2;xx+=8)for(const zz of [-5,-roomDepth+2]){
+    box(xx,3.39,zz,.12,.28,.12,dark)
+    for(let blade=0;blade<4;blade++){
+     const angle=blade*Math.PI/2,fan=box(xx+Math.cos(angle)*.44,3.23,zz+Math.sin(angle)*.44,.78,.025,.11,dark)
+     fan.rotation.y=-angle
+    }
+   }
    // A simple service counter distinguishes the historical first-floor library area.
    if(level===1){
     box(0,.53,-2.75,3.6,1.06,.8,wood);box(0,1.1,-2.75,3.75,.08,.9,steel);barrier(0,-2.75,3.6,.8)
@@ -243,7 +254,7 @@ export function createFloorTour(buildings, scale) {
   if(cookingRoom){
    // Archived plan labels cooking classrooms; this is an illustrative shared space.
    box(0,-.1,-roomDepth/2,length,.2,depth,floor)
-   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   box(0,3.65,-roomDepth/2,length,.2,depth,ceiling)
    ends(kitchenWall)
    for(const side of [1.6,-1.6-roomDepth]){box(0,1.8,side,length,3.6,.16,kitchenWall);barrier(0,side,length,.16)}
    for(let xx=-length/2+3;xx<length/2;xx+=5)for(const zz of [-2.2,-6.2,-10.5])box(xx,3.53,zz,1.15,.04,.35,lamp)
@@ -276,7 +287,7 @@ export function createFloorTour(buildings, scale) {
    for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.48)
    const underground=level<0
    box(0,-.1,-roomDepth/2,length,.2,depth,underground?garageFloor:floor)
-   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+   box(0,3.65,-roomDepth/2,length,.2,depth,ceiling)
    ends(trim)
    for(const side of [1.6,-1.6-roomDepth]){
     box(0,underground?1.8:.6,side,length,underground?3.6:1.2,.14,underground?wall:trim);barrier(0,side,length,.14)
@@ -316,7 +327,7 @@ export function createFloorTour(buildings, scale) {
    x=-length/2+1.2;z=0;yaw=-Math.PI/2;pitch=0;return
   }
   box(0,-.1,-roomDepth/2,length,.2,depth,floor)
-  box(0,3.65,-roomDepth/2,length,.2,depth,wall)
+  box(0,3.65,-roomDepth/2,length,.2,depth,ceiling)
   box(0,.04,0,length,.035,3.2,trim)
   for(let px=-length/2+2;px<length/2;px+=2){box(px,.06,0,.025,.012,3.1,joints)}
   for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.49)
@@ -344,7 +355,7 @@ export function createFloorTour(buildings, scale) {
     for(const dx of [-.25,.25])box(cx+dx*span,2.1,outer,span*.48,1.9,.05,sky)
     box(cx,2.05,outer,span,.08,.2,trim)
    }
-   box(cx,2.95,mid,1.1,.045,.32,wall)
+   box(cx,3.53,mid,1.1,.045,.32,lamp)
    if(level>0){
     // School activity photo shows a dark green board with a pale frame.
     // These fixtures only indicate scale; the actual room functions are unknown.

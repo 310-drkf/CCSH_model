@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.40
+# 家齊高中校園漫遊 v0.41
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.41 室內天花與燈具
+
+參考[校方圖書館活動照片](https://www.ccsh.tn.edu.tw/album/event1-7.jpg)的淺色天花、分格、燈具與吊扇，調整圖書館示意；一般教室燈具也改為貼近天花。照片所在樓層與設備數量未確認，均為示意。
 
 ## v0.40 操場樹冠
 
