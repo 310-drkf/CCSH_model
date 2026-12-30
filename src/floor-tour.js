@@ -316,14 +316,22 @@ export function createFloorTour(buildings, scale) {
    box(-length/2+.12,2.7,mid,.12,5.4,Math.min(10,roomDepth),curtain)
    box(-length/2+.22,3.1,mid,.07,2.2,4.6,wall)
    const rows=Math.min(9,Math.floor((roomDepth-4)/2))
+   const chairFrames=[]
    for(let row=0;row<rows;row++){
     const zz=-3.2-row*2,lo=-length/2+9,hi=length/2-2
     for(let xx=lo;xx<hi;xx+=1.1){
      box(xx,.42,zz,.78,.12,.64,seat);box(xx,.77,zz-.29,.78,.64,.1,seat)
-     for(const side of [-1,1])box(xx+side*.29,.19,zz,.06,.38,.5,dark)
+     // Folding chair tubes share one instanced mesh across the hall.
+     for(const side of [-1,1]){
+      for(const angle of [-.62,.62])chairFrames.push(new T.Matrix4().compose(
+       new T.Vector3(xx+side*.32,.27,zz),new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),angle),new T.Vector3(.035,.65,.035)))
+      chairFrames.push(new T.Matrix4().makeScale(.035,.51,.035).setPosition(xx+side*.32,.7,zz-.29))
+     }
     }
     barrier((lo+hi)/2,zz,hi-lo,.75)
    }
+   const chairFrameMesh=new T.InstancedMesh(geo,trim,chairFrames.length)
+   chairFrames.forEach((matrix,index)=>chairFrameMesh.setMatrixAt(index,matrix));chairFrameMesh.instanceMatrix.needsUpdate=true;chairFrameMesh.receiveShadow=true;group.add(chairFrameMesh)
    // Balcony rail and warm linear luminaires suggest the scale in public photos.
    box(1,3.55,-1.6-roomDepth+.65,length-2,.16,1.3,hallWood)
    box(1,4.45,-1.6-roomDepth+1.25,length-2,.06,.06,sportRail)

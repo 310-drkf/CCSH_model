@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.58
+# 家齊高中校園漫遊 v0.59
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.59 集會座椅
+
+參考[運動部場館照片](https://iplay.sports.gov.tw/GymInfo/IndexPrint/6121)的折疊椅金屬支架，調整四維樓二樓示意座椅；數量、擺放與現況未確認。
 
 ## v0.58 前棟歷史用途
 
