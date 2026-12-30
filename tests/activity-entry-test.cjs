@@ -15,7 +15,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   for(const side of [-1,1]){
    activityTest.approach(side);tick(t+=76);run('KeyW',7);const start=activityTest.pose()
    activityTest.turn(side>0?Math.PI/2:-Math.PI/2)
-   const climb=run('KeyW',31),landing=activityTest.pose(),prompt=!document.querySelector('#building-entry').hidden
+   const climb=run('KeyW',31),landing=activityTest.pose(),prompt=!!document.querySelector('#building-entry')
    activityTest.turn(0);const into=run('KeyW',10),hall=activityTest.pose()
    run('KeyS',10);activityTest.turn(-side*Math.PI/2);const down=run('KeyW',31),outside=activityTest.pose()
    sides.push({start,climb,landing,prompt,into,hall,down,outside})
@@ -28,7 +28,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   document.querySelector('#floor-picker').value='2';document.querySelector('#floor-picker').dispatchEvent(new Event('change'))
   document.querySelector('#enter-floor').click();tick(t+=76);run('KeyW',44);const aisle=activityTest.pose()
   activityTest.ground();tick(t+=76);run('KeyW',25)
-  const ground={lobby:activityTest.pose(),prompt:!document.querySelector('#building-entry').hidden}
+  const ground={lobby:activityTest.pose(),prompt:!!document.querySelector('#building-entry')}
   run('KeyW',4);activityTest.turn(Math.PI/2);run('KeyW',18);ground.stairFoot=activityTest.pose()
   activityTest.turn(0);ground.down=run('KeyW',27);ground.basement=activityTest.pose();ground.basementFloor=document.querySelector('#floor-picker').value
   run('KeyW',8);ground.dance=activityTest.pose();run('KeyS',8)

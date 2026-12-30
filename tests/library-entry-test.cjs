@@ -1,27 +1,40 @@
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),{bundle}=require('../scripts/review-views.cjs')
-const js=bundle('\nwindow.libraryTest={pose:()=>[x,z,elevation(x,z)]};')
+const js=bundle(`\nwindow.libraryTest={pose:()=>({x,z,height:elevation(x,z),inside:inFloor,free:free(x,z)}),place:(a,b,angle)=>{x=a;z=b;yaw=angle;pitch=0;lookout=0;previousFrame=undefined}};`)
 ;(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
  const page=await browser.newPage({viewport:{width:480,height:300}}),errors=[]
- page.on('pageerror',error=>errors.push(error.message))
+ page.on('pageerror',error=>errors.push(error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text())})
  await page.route('**/campus.js',route=>route.fulfill({body:js,contentType:'application/javascript'}))
  await page.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[name]=()=>{}})
  await page.goto('file://'+process.cwd()+'/index.html')
  const result=await page.evaluate(()=>{
   let t=performance.now()+1000
-  window.selectReviewView(32);tick(t+=76)
-  document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true}));for(let i=0;i<62;i++)tick(t+=46);document.body.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',bubbles:true}))
-  const landing=libraryTest.pose(),button=document.querySelector('#building-entry'),visible=!button.hidden,text=button.textContent
-  document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}))
-  const entered=[document.body.classList.contains('inside'),document.querySelector('#building-picker').value,document.querySelector('#floor-picker').value]
-  document.querySelector('#exit-floor').click();tick(t+=76);const back=libraryTest.pose()
-  button.click();const clicked=[document.body.classList.contains('inside'),document.querySelector('#building-picker').value,document.querySelector('#floor-picker').value]
-  return {landing,visible,text,entered,back,clicked}
+  const run=(code,n)=>{document.body.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));const poses=[];for(let i=0;i<n;i++){tick(t+=46);poses.push(libraryTest.pose())}document.body.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}));return poses}
+  window.selectReviewView(32);tick(t+=76);const outside=libraryTest.pose()
+  const approach=run('KeyW',62),foyer=approach.at(-1),into=run('KeyW',38),interior=into.at(-1),back=run('KeyS',100)
+  libraryTest.place(52.4,-38,-Math.PI/2);tick(t+=76);const shelf=run('KeyW',25)
+  return {outside,approach,foyer,into,interior,back,shelf,prompt:!!document.querySelector('#building-entry')}
  })
- assert.ok(result.landing[2]>1.1,'can reach the elevated library landing')
- assert.equal(result.visible,true);assert.match(result.text,/圖書館一樓/)
- assert.deepEqual(result.entered,[true,'6','1'],'E opens the first-floor library')
- assert.deepEqual(result.back,result.landing,'return restores the library landing')
- assert.deepEqual(result.clicked,[true,'6','1'],'entry button opens the same floor')
+ assert.ok(result.foyer.x>44&&result.foyer.z<-25,'walk through the diagonal doorway')
+ assert.ok(result.interior.x>49&&result.interior.z<-30,'continue into the library without a scene change')
+ assert.ok(result.approach.concat(result.into,result.back).every(p=>p.free&&!p.inside),'the whole route remains in the outdoor scene')
+ const heights=result.approach.concat(result.into).map(p=>p.height)
+ assert.ok(heights.slice(1).every((h,i)=>Math.abs(h-heights[i])<.14),'entrance height follows the steps without a sudden level change')
+ assert.ok(Math.abs(result.interior.height-1.129)<.001,'library floor meets the entrance landing')
+ assert.ok(result.back.at(-1).x<36&&result.back.at(-1).z>-17,'walk back down to the plaza')
+ assert.ok(result.shelf.at(-1).x>52.4&&result.shelf.at(-1).x<54,'the visible bookshelf stops movement')
+ assert.equal(result.shelf.at(-1).x,result.shelf.at(-2).x)
+ assert.equal(result.prompt,false,'entry does not require a button or key')
  assert.deepEqual(errors,[])
- console.log('Library stairs, entrance and return passed')
+ const mobile=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true})
+ await mobile.route('**/campus.js',route=>route.fulfill({body:js,contentType:'application/javascript'}))
+ await mobile.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f;for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[name]=()=>{}})
+ await mobile.goto('file://'+process.cwd()+'/index.html')
+ await mobile.evaluate(()=>{window.selectReviewView(32);window.walkTime=performance.now()+1000;tick(walkTime)})
+ const bounds=await mobile.locator('#pad [data-k=KeyW]').boundingBox()
+ await mobile.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);await mobile.mouse.down()
+ const mobileInside=await mobile.evaluate(()=>{for(let i=0;i<100;i++)tick(walkTime+=46);return libraryTest.pose()})
+ await mobile.mouse.up()
+ assert.ok(mobileInside.x>49&&mobileInside.z<-30&&!mobileInside.inside,'mobile walks directly into the library')
+ await mobile.close()
+ console.log('Library entrance, ground floor, furniture and return form a continuous route')
 }finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1})

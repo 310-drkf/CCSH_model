@@ -37,8 +37,20 @@ let activityUpper=false,activityBalcony=false,activityBelow=false
 for(const [name,l,t,b,e,n] of roofs){
  const x=X((l+b)/2),z=Z((t+e)/2),w=(b-l)*scale,d=(e-t)*scale,H=n*3.7
  const south=name.startsWith('忠孝樓')
- // The activity hall has a walkable upper interior, so it cannot be a solid block.
- if(name!=='四維樓'){block(x,z,w,d);box(x,H/2,z,w,H,d,south?stone:cream)}
+ // Continuous interiors need a shell instead of the original solid mass.
+ if(name!=='四維樓'&&name!=='教資館'){block(x,z,w,d);box(x,H/2,z,w,H,d,south?stone:cream)}
+ if(name==='教資館'){
+  const left=X(l),right=X(b),north=Z(t),southEdge=Z(e),openingNorth=southEdge-5.4
+  for(const xx of [left,right]){
+   if(xx===left){
+    box(xx,H/2,(north+openingNorth)/2,.22,H,openingNorth-north,cream)
+    box(xx,(H+3.1)/2,(openingNorth+southEdge)/2,.22,H-3.1,southEdge-openingNorth,cream)
+   }else box(xx,H/2,z,.22,H,d,cream)
+  }
+  for(const zz of [north,southEdge])box(x,H/2,zz,w,H,.22,cream)
+  block(left,(north+openingNorth)/2,.22,openingNorth-north)
+  block(right,z,.22,d);block(x,north,w,.22);block(x,southEdge,w,.22)
+ }
  for(let k=0;k<n;k++){
  const y=k*3.7
  if(name!=='四維樓')box(x,y+3.55,z,w+.9,.32,d+.9,white)
@@ -252,12 +264,14 @@ for(const [name,l,t,b,e,n] of roofs){
  for(let i=0;i<17;i++)face(u+span*(i/17-.5),1.55,depth+.07,.068,2.91,.12,wall)
  }
  }
- if(!k&&!hall)block(x+(vertical?side*depth/2:0),z+(vertical?0:side*depth/2),vertical?depth+.4:len,vertical?len:depth+.4)
+ if(!k&&!hall&&!library)block(x+(vertical?side*depth/2:0),z+(vertical?0:side*depth/2),vertical?depth+.4:len,vertical?len:depth+.4)
  continue
  }
  face(0,.55,.03,len,.95,.09,red)
  for(let j=0;j<N;j++){
  let u=(j+.5)*step-len/2
+ // Leave a ground-floor opening near the library's diagonal entrance.
+ if(library&&k===0&&vertical&&side===-1&&u>len/2-4.5)continue
  face(u,2.05,.06,step-.48,1.97,.12,glass)
  face(u,2.05,.14,.08,2,.07,white)
  face(u,2.58,.14,step-.4,.065,.07,white)
@@ -836,6 +850,7 @@ function elevation(x,z){
   if(activityBelow&&activityBasementArea(x,z))return activityBasementFloor
  }
  let h=plazaHeight(x,z)
+ if(inLibraryGround(x,z))h=Math.max(h,1.129)
  for(const [cx,cz,w,d,y] of terraces)if(Math.abs(x-cx)<=w&&Math.abs(z-cz)<=d)h=Math.max(h,y)
  if(z>=activityZ)for(const [radius,y] of activitySteps)if(Math.hypot(x-activityX,z-activityZ)<=radius)h=Math.max(h,y)
  for(const side of [-1,1]){
@@ -1009,6 +1024,10 @@ mural.position.set(activityX,7.35,activityZ-.15);scene.add(mural)
 const L=Math.SQRT1_2,libraryX=43.25,libraryZ=-24.25
 const plazaSurface=[]
 function localPoint(u,v){return [libraryX+(u-v)*L,libraryZ+(u+v)*L]}
+function inLibraryGround(x,z){
+ const u=(x-libraryX+z-libraryZ)*L,v=(z-libraryZ-x+libraryX)*L
+ return (Math.abs(u)<4&&v>-6.8&&v<1.5)||(x>X(560)&&x<X(622)&&z>Z(80)&&z<Z(150))
+}
 function localBox(u,y,v,w,h,d,color,tilt=0){
  const [x,z]=localPoint(u,v)
  const geom=finish.kind(color,w,h,d,cube)
@@ -1034,15 +1053,17 @@ function plazaHeight(x,z){
  return h
 }
 const yellow=0xffb515,trim18=0xdddacf,rail18=0x8f9694
-// Close the original rectangular corner with a diagonal entry and recessed glazing.
-localBox(0,7.4,-.25,12.6,14.8,.48,0xdad7c9)
-localBlock(0,-.5,12.5,1.16)
-localBox(0,2.25,.09,5.1,2.45,.19,yellow)
-localBox(0,2.03,.205,3.64,1.87,.065,glass)
-for(const u of [-1.8,-.9,0,.9,1.8])localBox(u,2.04,.262,.052,1.86,.06,trim18)
-for(const y of [1.2,2.66,2.94])localBox(0,y,.27,3.65,.05,.06,white)
+// The diagonal entrance has an actual opening, leading into the same scene.
+localBox(0,8.95,-.25,12.6,11.7,.48,0xdad7c9)
+for(const side of [-1,1]){
+ localBox(side*4.15,1.55,-.25,4.3,3.1,.48,0xdad7c9)
+ localBlock(side*4.15,-.5,4.3,1.16)
+ localBox(side*1.55,2.03,.205,1.15,1.87,.065,glass)
+ for(const u of [1,1.55,2.1])localBox(side*u,2.04,.262,.052,1.86,.06,trim18)
+}
+localBox(0,3.29,.09,5.1,.18,.19,yellow)
+localBox(0,2.94,.27,3.65,.05,.06,white)
 for(const s of [-1,1]){
- localBox(s*.11,1.98,.323,.038,.48,.06,metal)
  localBox(s*2.53,2.28,.24,.16,2.49,.49,yellow)
  if(s<0){
   localBox(s*3.54,2.07,.05,1.22,1.99,.11,0x594d46)
@@ -1094,6 +1115,21 @@ for(let k=1;k<=4;k++){
 }
 // Wrap the steps around both wings, with the same rise on the diagonal.
 const rise18=.125, tread18=.33,landing18=1.125
+// The interior and short foyer meet the existing library landing at its height.
+box((X(560)+X(622))/2,1.029,(Z(80)+Z(150))/2,(622-560)*scale-.22,.2,(150-80)*scale-.22,0xc5c4bc)
+localBox(0,1.029,-3.25,8,.2,6.5,0xc5c4bc)
+for(const xx of [51,56,61,66])for(const zz of [-46,-40,-34,-28])box(xx,3.35,zz,1.15,.035,.28,0xfff8e6)
+// Furniture is illustrative: old plans identify a library, not the shelf layout.
+for(const xx of [54,59,64]){
+ const zz=-38
+ box(xx,2.13,zz,.08,2,10,0x987e63);block(xx,zz,.65,10)
+ for(const end of [-1,1])box(xx,2.13,zz+end*4.95,.75,2,.08,0x987e63)
+ for(let shelf=0;shelf<5;shelf++){
+  box(xx,1.38+shelf*.39,zz,.75,.06,10,0xc2aa8e)
+  for(let j=0;j<20;j++)for(const side of [-1,1])box(xx+side*.19,1.57+shelf*.39,zz-4.7+j*.48,.28,.29,.37,[0x738984,0x8a6f65,0xb49d80,0x8996a0][(j+shelf)%4])
+ }
+}
+box(53,1.52,-29.9,2.4,.78,.9,0xa48769);block(53,-29.9,2.4,.9)
 for(let j=0;j<9;j++){
  const off=(8.5-j)*tread18,h=(j+1)*rise18
  terrace(8.7,-26.5+off,65.4,tread18+.001,h,0xbcbdb6)
@@ -1274,20 +1310,6 @@ for(const [g,items] of batches){
 }
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
-const entryButton=document.querySelector('#building-entry')
-function libraryEntryNearby(u,v){
- const localU=(u-libraryX+v-libraryZ)*L,localV=(v-libraryZ-u+libraryX)*L
- return Math.abs(localU)<=1.8&&localV>=.45&&localV<=1.45&&plazaHeight(u,v)>=1
-}
-function buildingEntryAt(u,v){
- if(libraryEntryNearby(u,v))return {name:'教資館',level:1,stair:false,label:'圖書館一樓'}
- return null
-}
-function updateBuildingPrompt(){
- const target=topView?null:buildingEntryAt(x,z)
- entryButton.hidden=target===null
- if(target!==null)entryButton.textContent='進入'+target.label+'（E）'
-}
 const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
 let inFloor=false
 const floorToggle=document.querySelector('#floor-toggle'),floorNote=document.querySelector('#floor-note')
@@ -1331,14 +1353,6 @@ floorPicker.onchange=()=>{if(inFloor){if(isContinuousActivity())enterContinuousA
 updateFloors();updateFloorNote()
 document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();if(isContinuousActivity())enterContinuousActivity();else{inFloor=true;document.body.classList.add('inside');keys={};loadFloor()}document.querySelector('#enter-floor').blur()}
 document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');resetJump();keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
-function enterBuilding(){
- const target=buildingEntryAt(x,z)
- if(inFloor||topView||target===null)return
- buildingPicker.value=String(buildings.findIndex(b=>b.name===target.name));updateFloors();floorPicker.value=String(target.level)
- inFloor=true;document.body.classList.add('inside');keys={};loadFloor();if(target.stair)tour.arrive(true);entryButton.blur()
-}
-entryButton.onclick=enterBuilding
-
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,drag,keys={}
 // Jump is a camera-height offset; horizontal collision remains active in the air.
 const eyeHeight=1.5,jumpGravity=14,jumpImpulse=4
@@ -1364,7 +1378,7 @@ let tilted=false
 angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'切換斜視'}
 function toggle(){resetJump();topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
-onkeydown=e=>{if(e.target.matches('select,button'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)startJump();return}keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterBuilding()}
+onkeydown=e=>{if(e.target.matches('select,button'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)startJump();return}keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
 for(const b of document.querySelectorAll('#pad button')){
@@ -1467,10 +1481,8 @@ function frame(now){
  const state=[x,z,yaw,pitch,lookout,topView,tilted,jumpOffset,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
- updateBuildingPrompt()
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
  updateActivityLevel()
- updateBuildingPrompt()
  if(f||s)lookout=0;cam.position.set(x,lookout||eyeHeight+elevation(x,z)+jumpOffset,z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
