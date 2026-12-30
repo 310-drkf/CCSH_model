@@ -7,17 +7,6 @@ const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('nod
  const source=fs.readFileSync('src/main.js','utf8')
  const part=source.slice(source.indexOf("const track=document"),source.indexOf('const tex=new T.CanvasTexture(track)'))
  const result=await p.evaluate(code=>{
-  // The track canvas is tested independently of the 3D basketball supports.
-  class Vec {
-   constructor(x=0,y=0,z=0){this.x=x;this.y=y;this.z=z}
-   clone(){return new Vec(this.x,this.y,this.z)}
-   sub(v){this.x-=v.x;this.y-=v.y;this.z-=v.z;return this}
-   lerp(v,t){this.x+=(v.x-this.x)*t;this.y+=(v.y-this.y)*t;this.z+=(v.z-this.z)*t;return this}
-   normalize(){return this}
-   length(){return Math.hypot(this.x,this.y,this.z)}
-  }
-  const T={TorusGeometry:class {rotateX(){return this}},BoxGeometry:class {},MeshStandardMaterial:class {},Vector3:Vec,Quaternion:class {setFromUnitVectors(){return this}}}
-  const box=()=>{},block=()=>{},red=0,cube={},batches={get:()=>[[{compose(){}}]]},finish={mats:{set(){}}}
   return eval(code+`
   document.body.style.margin="0";track.style.width="1200px";track.style.height=1200*fieldD/fieldW+"px";document.body.append(track)
   const img=a.getImageData(0,0,2048,1024).data
