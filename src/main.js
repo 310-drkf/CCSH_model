@@ -1160,9 +1160,15 @@ for(const [g,items] of batches){
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
 const activityButton=document.querySelector('#activity-enter')
-function nearActivityStair(u,v){
- if(Math.abs(v-(activityZ-.8))>.725)return false
- return [-1,1].some(side=>{const t=(u-(activityX+side*12))/(-side*7.9);return t>=.82&&t<=1})
+function activityEntryLevel(u,v){
+ if(Math.abs(v-(activityZ-.8))<=.725&&[-1,1].some(side=>{const t=(u-(activityX+side*12))/(-side*7.9);return t>=.82&&t<=1}))return 2
+ if(Math.abs(u-activityX)<=2.5&&v>=activityZ+.3&&v<=activityZ+1.4)return 1
+ return null
+}
+function updateActivityPrompt(){
+ const level=topView?null:activityEntryLevel(x,z)
+ activityButton.hidden=level===null
+ if(level!==null)activityButton.textContent='進入四維樓'+(level===1?'一':'二')+'樓（E）'
 }
 const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
 let inFloor=false
@@ -1196,9 +1202,10 @@ updateFloors();updateFloorNote()
 document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();inFloor=true;document.body.classList.add('inside');keys={};loadFloor();document.querySelector('#enter-floor').blur()}
 document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
 function enterActivity(){
- if(inFloor||topView||!nearActivityStair(x,z))return
- buildingPicker.value=String(buildings.findIndex(b=>b.name==='四維樓'));updateFloors();floorPicker.value='2'
- inFloor=true;document.body.classList.add('inside');keys={};loadFloor();tour.arrive(true);activityButton.blur()
+ const level=activityEntryLevel(x,z)
+ if(inFloor||topView||level===null)return
+ buildingPicker.value=String(buildings.findIndex(b=>b.name==='四維樓'));updateFloors();floorPicker.value=String(level)
+ inFloor=true;document.body.classList.add('inside');keys={};loadFloor();if(level===2)tour.arrive(true);activityButton.blur()
 }
 activityButton.onclick=enterActivity
 
@@ -1252,9 +1259,9 @@ function frame(now){
  const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
- activityButton.hidden=topView||!nearActivityStair(x,z)
+ updateActivityPrompt()
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
- activityButton.hidden=!nearActivityStair(x,z)
+ updateActivityPrompt()
  if(f||s)lookout=0;cam.position.set(x,lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
