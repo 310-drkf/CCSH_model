@@ -671,6 +671,14 @@ for(let i=0;i<60000;i++){
  }}
 a.strokeStyle='#fbf3da';a.lineWidth=2
 const ring=new T.TorusGeometry(.227,.023,8,30).rotateX(Math.PI/2)
+const netRing=new T.TorusGeometry(.14,.006,6,24).rotateX(Math.PI/2)
+const backboard=new T.BoxGeometry()
+finish.mats.set(backboard,new T.MeshStandardMaterial({color:0xe7f1ef,transparent:true,opacity:.28,roughness:.3,metalness:.05,depthWrite:false}))
+function courtBar(a,b,width,color){
+ const delta=b.clone().sub(a)
+ box(0,0,0,1,1,1,color)
+ batches.get(cube).at(-1)[0].compose(a.clone().lerp(b,.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.clone().normalize()),new T.Vector3(width,delta.length(),width))
+}
 
 for(const cx of courtCenters){
  const split=cx===courtCenters[2]
@@ -688,14 +696,25 @@ for(const cx of courtCenters){
  if(!split){a.fillRect(-40,314,80,1);arc(314,41,Math.PI,Math.PI*2)}
  a.restore()
  const bx=fieldX+(cx-1024)*fieldW/2048,bz=fieldZ+(cy-512)*fieldD/1024
- const blue=0x246395
- box(bx,1.72,bz-dir*.66,.14,3.44,.14,blue)
- box(bx,3.36,bz+dir*.26,.13,.14,1.94,blue)
- block(bx,bz-dir*.66,.19,.19)
- box(bx,3.48,bz+dir*1.18,1.82,1.08,.07,0xecece3)
- for(const y of [3.06,3.51])box(bx,y,bz+dir*1.23,.61,.04,.02,red)
- for(const dx of [-.29,.29])box(bx+dx,3.285,bz+dir*1.23,.04,.47,.02,red)
- box(bx,3.05,bz+dir*1.51,1,1,1,0xd54d24,ring)
+ const blue=0x246395,frame=0xc7cbc7,postZ=bz-dir*.66,boardZ=bz+dir*1.18,hoopZ=bz+dir*1.51
+ // The field photograph shows pale trussed supports and blue padding around the post.
+ box(bx,1.72,postZ,.16,3.44,.16,frame)
+ box(bx,.78,postZ,.35,1.56,.35,blue)
+ box(bx,3.36,bz+dir*.26,.1,.1,1.94,frame)
+ courtBar(new T.Vector3(bx,2.45,postZ),new T.Vector3(bx,3.33,boardZ),.07,frame)
+ courtBar(new T.Vector3(bx,3.35,postZ),new T.Vector3(bx,2.93,boardZ),.06,frame)
+ block(bx,postZ,.35,.35)
+ box(bx,3.48,boardZ,1.82,1.08,.035,0xe7f1ef,backboard)
+ for(const dx of [-.91,.91])box(bx+dx,3.48,boardZ,.055,1.13,.065,frame)
+ for(const yy of [2.94,4.02])box(bx,yy,boardZ,1.86,.055,.065,frame)
+ for(const y of [3.06,3.51])box(bx,y,boardZ+dir*.04,.61,.04,.025,red)
+ for(const dx of [-.29,.29])box(bx+dx,3.285,boardZ+dir*.04,.04,.47,.025,red)
+ box(bx,3.05,hoopZ,1,1,1,0xd54d24,ring)
+ for(let j=0;j<10;j++){
+  const angle=j*Math.PI*2/10
+  courtBar(new T.Vector3(bx+Math.cos(angle)*.22,3.04,hoopZ+Math.sin(angle)*.22),new T.Vector3(bx+Math.cos(angle)*.14,2.7,hoopZ+Math.sin(angle)*.14),.012,frame)
+ }
+ box(bx,2.7,hoopZ,1,1,1,frame,netRing)
  }
  if(!split){a.fillStyle='#af5649';a.beginPath();a.arc(cx,528,40,0,Math.PI*2);a.fill();a.beginPath();a.moveTo(cx-170,528);a.lineTo(cx+170,528);a.stroke()}
 }
@@ -1075,7 +1094,7 @@ for(const [g,items] of batches){
  const m=new T.InstancedMesh(g,finish.mats.get(g)||new T.MeshStandardMaterial(),items.length)
  if(g===finish.pane)windows=m
  items.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)})
- m.castShadow=m.receiveShadow=true;scene.add(m)
+ m.castShadow=g!==backboard;m.receiveShadow=true;scene.add(m)
 }
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
