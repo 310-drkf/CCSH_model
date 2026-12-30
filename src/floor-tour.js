@@ -9,22 +9,31 @@ export function createFloorTour(buildings, scale) {
  const sun=new T.DirectionalLight(0xfff0d7,2);sun.position.set(-15,25,10);scene.add(sun)
  const camera=new T.PerspectiveCamera(69,1,.06,300)
  const choices=[...buildings,{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
- let group, limits, barriers=[],x=0,z=0,yaw=-Math.PI/2,pitch=0
+ let group, signTexture, signMaterial, signGeometry, limits, barriers=[],x=0,z=0,yaw=-Math.PI/2,pitch=0
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
- const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5)
+ const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2)
  const geo=new T.BoxGeometry()
  function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
-  if(group){scene.remove(group);group.clear()}
+  if(group){scene.remove(group);group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose()}
   group=new T.Group();scene.add(group);barriers=[]
   const b=choices[index], [l,t,r,e]=b.boundsPx
+  const canvas=document.createElement('canvas');canvas.width=1024;canvas.height=192
+  const ctx=canvas.getContext('2d');ctx.fillStyle='#315b55';ctx.fillRect(0,0,1024,192)
+  ctx.fillStyle='#f5f2db';ctx.font='bold 76px sans-serif';ctx.fillText(b.name+'  ·  '+level+' 樓',38,102)
+  ctx.font='38px sans-serif';ctx.fillText('示意導覽',40,160)
+  signTexture=new T.CanvasTexture(canvas);signTexture.colorSpace=T.SRGBColorSpace
+  signMaterial=new T.MeshBasicMaterial({map:signTexture});signGeometry=new T.PlaneGeometry(2.7,.5)
+  function sign(px,pz){const m=new T.Mesh(signGeometry,signMaterial);m.position.set(px,2.35,pz);m.rotation.y=Math.PI;group.add(m)}
   const length=T.MathUtils.clamp(Math.max(r-l,e-t)*scale,18,75)
   const depth=T.MathUtils.clamp(Math.min(r-l,e-t)*scale,9,17)
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
   limits={length,depth}
   if(index===choices.length-1){
+   // Small signs identify the selected level without implying an actual plan.
+   for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.48)
    box(0,-.1,-roomDepth/2,length,.2,depth,floor)
    box(0,3.65,-roomDepth/2,length,.2,depth,wall)
    for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.2,3.6,depth,trim);barrier(edge*length/2,-roomDepth/2,.2,depth)}
@@ -41,6 +50,9 @@ export function createFloorTour(buildings, scale) {
   box(0,-.1,-roomDepth/2,length,.2,depth,floor)
   box(0,3.65,-roomDepth/2,length,.2,depth,wall)
   box(0,.04,0,length,.035,3.2,trim)
+  for(let px=-length/2+2;px<length/2;px+=2){box(px,.06,0,.025,.012,3.1,joints)}
+  for(let px=-length/2+5;px<length/2;px+=14)sign(px,1.49)
+  for(let px=-length/2+3;px<length/2;px+=5)box(px,3.53,0,1,.035,.38,wall)
   // Outer walls and interior room partitions, with doors left open.
   box(0,1.8,1.6,length,3.6,.16,wall);barrier(0,1.6,length,.16)
   for(const edge of [-1,1]){box(edge*length/2,1.8,-roomDepth/2,.16,3.6,depth,wall);barrier(edge*length/2,-roomDepth/2,.16,depth)}

@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.23
+# 家齊高中校園漫遊 v0.24
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+
+## v0.24 樓層辨識
+
+示意走廊與停車棚加入建築及樓層標牌；走廊補上地坪分格和照明示意。這些細節不是校內實測，切換樓層後標牌同步更新。手機可用方向按鈕步行。
 
 ## v0.23 廣場側外觀
 
