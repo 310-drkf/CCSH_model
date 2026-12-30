@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.24
+# 家齊高中校園漫遊 v0.25
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+
+## v0.25 廣場階梯材質
+
+參考校方[入口正面](https://www.ccsh.tn.edu.tw/album/event3-1.jpg)與[廣場側面](https://www.ccsh.tn.edu.tw/album/event3-2.jpg)的淺灰階梯，調亮廣場兩翼與入口前踏面，保留原有分格及動線。照片光照與色彩可能影響判讀，色值並非實測。
 
 ## v0.24 樓層辨識
 

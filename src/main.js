@@ -840,15 +840,15 @@ for(let k=1;k<=4;k++){
 const rise18=.125, tread18=.33,landing18=1.125
 for(let j=0;j<9;j++){
  const off=(8.5-j)*tread18,h=(j+1)*rise18
- terrace(8.7,-26.5+off,65.4,tread18+.001,h,0x8f8a81)
- terrace(47-off,2.1,tread18+.001,48.2,h,0x928e85)
+ terrace(8.7,-26.5+off,65.4,tread18+.001,h,0xbcbdb6)
+ terrace(47-off,2.1,tread18+.001,48.2,h,0xc0c0b8)
  const v=1.5+off,w=9.7-.82*v
- localStep(v,w,tread18+.003,h+.004,0xb2aba2)
+ localStep(v,w,tread18+.003,h+.004,0xc5c4bc)
  localBox(0,h+.009,v+.128,w,.011,.044,0xddd6c8)
  box(8.7,h+.005,-26.36+off,65.4,.012,.04,trim18)
  box(46.86-off,h+.005,2.1,.04,.012,48.2,trim18)
 }
-localStep(.75,10.55,1.51,landing18+.004,0xb2aba2)
+localStep(.75,10.55,1.51,landing18+.004,0xc5c4bc)
 terrace(10,-27.62,68,2.27,landing18,stone)
 terrace(47.84,1,1.68,51,landing18,stone)
 for(const u of [-1.55,1.55]){
