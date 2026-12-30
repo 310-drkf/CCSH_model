@@ -608,23 +608,25 @@ for(const u of [8.66,9.2]){
 front(0,.013,39.5,22,.014,21.4,0xbcbdb6)
 for(let i=-13;i<=13;i++)front(.8*i,.022,39.5,.015,.004,21.38,0x847d76)
 for(let i=0;i<27;i++)front(0,.022,28.9+.8*i,22,.004,.015,0x847d76)
-// Freestanding notice board and surrounding clear routes, estimated from the video.
-const noticeX=gate+3.9,noticeZ=34.8
-box(noticeX,.12,noticeZ,5.2,.24,.8,0x302f30)
-box(noticeX,1.43,noticeZ+.18,5,1.55,.06,0x245c4b)
-for(let i=0;i<=5;i++)box(noticeX-2.5+i,1.48,noticeZ+.22,.035,1.62,.06,0xa39170)
-for(const y of [.65,2.23])box(noticeX,y,noticeZ+.22,5.1,.06,.08,0x655780)
-for(let i=0;i<4;i++){
- const xx=noticeX-1.75+i*1.15
- box(xx,1.47,noticeZ+.26,.53,.76,.02,[0xe0e0d8,0xc9ad7f,0xc6d0cb,0xd5d2c6][i])
- for(let j=0;j<4;j++)box(xx,1.68-j*.11,noticeZ+.275,.32,.014,.012,0x7f8982)
+// The video shows a purple canopy and a long display parallel to the passage.
+// Dimensions and precise placement are estimates, not a measured floor plan.
+front(4.4,3.14,40,7.2,.13,16,0x383150)
+for(const u of [1,3.2,5.4,7.8])front(u,3.02,40,.15,.16,16,0x48405d)
+for(let j=0;j<=20;j++)front(4.4,3.04,32+j*.8,7.2,.12,.09,0x4d4660)
+const noticeX=gate+4.5,noticeZ=37.8,noticeLength=7.2
+box(noticeX,.12,noticeZ,.78,.24,noticeLength,0x302f30)
+for(const zz of [noticeZ-3.4,noticeZ-1.7,noticeZ,noticeZ+1.7,noticeZ+3.4]){
+ box(noticeX,1.65,zz,.12,3.05,.12,0x514778)
+ box(noticeX,.27,zz,.48,.06,.5,0xd2b573)
 }
-for(let i=0;i<5;i++){
- const xx=noticeX-2+i
- box(xx,.27,noticeZ,.57,.06,.46,0xd2b573)
- box(xx,2.65,noticeZ-.12,.055,1.1,.055,0x71618b)
+for(const y of [.75,2.22])box(noticeX,y,noticeZ,.12,.10,noticeLength-.2,0x514778)
+for(let i=0;i<8;i++){
+ const zz=noticeZ-3.05+i*.87
+ box(noticeX-.09,1.49,zz,.07,1.25,.81,[0x245c4b,0x3f4966,0x697281,0x9d6d53][i%4])
+ box(noticeX-.14,1.49,zz,.03,.88,.54,[0xd5dcd2,0xd2b69c,0xc6d0cb,0xd5d2c6][i%4])
+ for(let j=0;j<3;j++)box(noticeX-.16,1.71-j*.13,zz,.02,.012,.35,0x7f8982)
 }
-block(noticeX,noticeZ,5.2,.8)
+block(noticeX,noticeZ,.78,noticeLength)
 // The video also shows a round table and light chairs beside the passage wall.
 const passageTableX=gate+7.4,passageTableZ=45.2,passageRound=new T.CylinderGeometry(1,1,1,24)
 box(passageTableX,.75,passageTableZ,.66,.07,.66,0x4f625b,passageRound)
