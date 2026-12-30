@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.29
+# 家齊高中校園漫遊 v0.30
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.30 圖書館入口窗格
+
+對照[校方入口正面照片](https://www.ccsh.tn.edu.tw/album/event3-1.jpg)，將黃色入口右側的示意門改為窗格，保留左側門。窗格尺寸與室內用途仍未實測。
 
 ## v0.29 圖書館入口走廊
 

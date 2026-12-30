@@ -799,8 +799,15 @@ for(const y of [1.2,2.66,2.94])localBox(0,y,.27,3.65,.05,.06,white)
 for(const s of [-1,1]){
  localBox(s*.11,1.98,.323,.038,.48,.06,metal)
  localBox(s*2.53,2.28,.24,.16,2.49,.49,yellow)
- localBox(s*3.54,2.07,.05,1.22,1.99,.11,0x594d46)
- localBox(s*3.54,2.38,.15,.98,.74,.07,glass)
+ if(s<0){
+  localBox(s*3.54,2.07,.05,1.22,1.99,.11,0x594d46)
+  localBox(s*3.54,2.38,.15,.98,.74,.07,glass)
+ }else{
+  // The school front photo shows a window beside the entrance on this side.
+  localBox(s*3.54,2.17,.12,1.22,1.55,.08,glass)
+  for(const u of [2.96,3.54,4.12])localBox(u,2.17,.18,.055,1.58,.06,trim18)
+  for(const h of [1.4,2.48,2.94])localBox(3.54,h,.18,1.22,.055,.06,trim18)
+ }
  localBox(s*4.34,1.83,.17,.36,3.65,.47,cream)
 }
 localBox(0,3.19,.245,5.18,.49,.26,yellow)
