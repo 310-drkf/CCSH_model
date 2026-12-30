@@ -549,9 +549,9 @@ export function createFloorTour(buildings, scale) {
  function arrive(fromBelow){x=limits.length/2+1;z=fromBelow?-.8:.8;yaw=Math.PI/2;pitch=0}
  function height(){const progress=T.MathUtils.clamp((x-limits.length/2-2)/6.4,0,1);return Math.floor(progress*20)*3.7/20*(z>0?1:-1)}
  function turn(dx,dy){yaw-=dx*.005;pitch=T.MathUtils.clamp(pitch-dy*.005,-1.3,1.3)}
- function render(renderer){
+ function render(renderer,eyeHeight=1.5,jumpOffset=0){
   if(probe){for(const surface of mirrorSurfaces)surface.visible=false;probe.update(renderer,scene);for(const surface of mirrorSurfaces)surface.visible=true;probe=null}
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,1.65+height(),z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();camera.position.set(x,eyeHeight+height()+jumpOffset,z);camera.rotation.set(pitch,yaw,0,'YXZ');renderer.render(scene,camera)
  }
- return {choices,create,move,arrive,turn,render,get elevation(){return height()},get state(){return [x,z,yaw,pitch].join(",")}}
+ return {choices,create,move,arrive,turn,render,get elevation(){return height()},get cameraHeight(){return camera.position.y},get state(){return [x,z,yaw,pitch].join(",")}}
 }

@@ -1310,7 +1310,7 @@ const picker=document.querySelector('#view-picker')
 for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
  const [title,a,b,c,d,h]=views[+picker.value]
- activityUpper=false;activityBalcony=false;activityBelow=false;lookout=h||0;x=a;z=b;yaw=c;pitch=d
+ activityUpper=false;activityBalcony=false;activityBelow=false;resetJump();lookout=h||0;x=a;z=b;yaw=c;pitch=d
  if(topView)toggle()
  picker.selectedIndex=0;picker.blur()
 }
@@ -1366,22 +1366,22 @@ function updateFloorNote(){
  const use115=(b.uses115||{})[level]
  const schematic=(b.schematicUses||{})[level]
  const continuous=b.name==='四維樓'
- floorNote.textContent='室內與樓梯為示意。'+(facility?'場館資料標示'+facility+'；現況待核對。':usage?'舊圖標示'+usage+'；現況待核對。':historical?'此樓層依舊圖，現況待核對。':'')+(schematic?schematic+'位置及樓層為示意，現況待核對。':'')+(use115?'115 學年度圖標示'+use115+'；房間位置為示意。':'')+(continuous?' WASD 或方向鍵移動，拖曳環顧；沿室內外樓梯步行上下。':' WASD 或方向鍵移動，拖曳環顧；走廊盡頭可上下樓。')
+ floorNote.textContent='室內與樓梯為示意。'+(facility?'場館資料標示'+facility+'；現況待核對。':usage?'舊圖標示'+usage+'；現況待核對。':historical?'此樓層依舊圖，現況待核對。':'')+(schematic?schematic+'位置及樓層為示意，現況待核對。':'')+(use115?'115 學年度圖標示'+use115+'；房間位置為示意。':'')+(continuous?' WASD 或方向鍵移動，空白鍵跳躍；沿室內外樓梯步行上下。':' WASD 或方向鍵移動，空白鍵跳躍；走廊盡頭可上下樓。')
 }
-function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
+function loadFloor(){resetJump();tour.create(+buildingPicker.value,+floorPicker.value);updateFloorNote();r.shadowMap.needsUpdate=true;previousFrame=undefined}
 function isContinuousActivity(){return tour.choices[+buildingPicker.value].name==='四維樓'}
 function enterContinuousActivity(){
  const level=+floorPicker.value
  inFloor=false;document.body.classList.remove('inside');activityUpper=level>=2;activityBalcony=level===3;activityBelow=level<0
  x=activityBalcony?balconyX:activityBelow?activityX+2:activityX
  z=activityBalcony?activitySouth-13:activityBelow?activityBasementEnd-2:activitySouth-1
- yaw=0;pitch=0;lookout=0;keys={};previousFrame=undefined;updateFloorNote()
+ yaw=0;pitch=0;lookout=0;resetJump();keys={};previousFrame=undefined;updateFloorNote()
 }
 buildingPicker.onchange=()=>{updateFloors();if(inFloor){if(isContinuousActivity())enterContinuousActivity();else loadFloor()}else updateFloorNote();buildingPicker.blur()}
 floorPicker.onchange=()=>{if(inFloor){if(isContinuousActivity())enterContinuousActivity();else loadFloor()}else updateFloorNote();floorPicker.blur()}
 updateFloors();updateFloorNote()
 document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();if(isContinuousActivity())enterContinuousActivity();else{inFloor=true;document.body.classList.add('inside');keys={};loadFloor()}document.querySelector('#enter-floor').blur()}
-document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
+document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');resetJump();keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
 function enterBuilding(){
  const target=buildingEntryAt(x,z)
  if(inFloor||topView||target===null)return
@@ -1391,7 +1391,18 @@ function enterBuilding(){
 entryButton.onclick=enterBuilding
 
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,drag,keys={}
+// Jump is a camera-height offset; horizontal collision remains active in the air.
+const eyeHeight=1.5,jumpGravity=14,jumpImpulse=4
+let jumpOffset=0,jumpVelocity=0
+function resetJump(){jumpOffset=0;jumpVelocity=0}
+function startJump(){if(topView||(!inFloor&&lookout)||jumpOffset>0||jumpVelocity)return; jumpVelocity=jumpImpulse;previousFrame=undefined}
+function advanceJump(dt){
+ if(!jumpVelocity&&!jumpOffset)return
+ jumpOffset+=jumpVelocity*dt;jumpVelocity-=jumpGravity*dt
+ if(jumpOffset<=0&&jumpVelocity<0)resetJump()
+}
 const overhead=new T.OrthographicCamera(-1,1,1,-1,.1,500)
+document.querySelector('#hint').textContent+='　·　空白鍵跳躍'
 const labels=document.querySelector('#names')
 const tags=[...roofs.map(([name,l,t,b,e,n])=>[name,X((l+b)/2),n*3.7,Z((t+e)/2)]),['機踏車停車棚',74,8,7],['圖書館入口',30,1,-17]].map(([name,u,h,v])=>{
  const tag=document.createElement('span')
@@ -1402,19 +1413,20 @@ labels.onclick=()=>{const off=document.body.classList.toggle('noNames');labels.t
 const angle=document.querySelector('#angle')
 let tilted=false
 angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'切換斜視'}
-function toggle(){topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
+function toggle(){resetJump();topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
 document.querySelectorAll('footer button:not(#mode):not(#exit-floor)').forEach((b,i)=>b.onclick=()=>{
- activityUpper=false;activityBalcony=false;activityBelow=false;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
+ activityUpper=false;activityBalcony=false;activityBelow=false;lookout=0;resetJump();[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
-onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterBuilding()}
+onkeydown=e=>{if(e.target.matches('select,button'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)startJump();return}keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterBuilding()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
 for(const b of document.querySelectorAll('#pad button')){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys[b.dataset.k]=true}
  b.onlostpointercapture=()=>keys[b.dataset.k]=false
 }
+document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();startJump()}
 const el=r.domElement
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]}
 el.onlostpointercapture=()=>drag=null
@@ -1494,6 +1506,7 @@ function free(u,v){
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.min(.075,(now-last)/1000);last=now
+ advanceJump(Math.max(0,dt))
  const f=Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
@@ -1502,18 +1515,18 @@ function frame(now){
    const from=+floorPicker.value,target=tour.move(f,s,speed)
    if(target!==undefined){floorPicker.value=String(target);if(isContinuousActivity())enterContinuousActivity();else{loadFloor();tour.arrive(target>from);keys={}}}
   }
-  const floorState=[tour.state,innerWidth,innerHeight].join(',')
-  if(floorState!==previousFrame){previousFrame=floorState;tour.render(r)}
+  const floorState=[tour.state,jumpOffset,innerWidth,innerHeight].join(',')
+  if(floorState!==previousFrame){previousFrame=floorState;tour.render(r,eyeHeight,jumpOffset)}
   requestAnimationFrame(frame);return
  }
- const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
+ const state=[x,z,yaw,pitch,lookout,topView,tilted,jumpOffset,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
  updateBuildingPrompt()
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
  updateActivityLevel()
  updateBuildingPrompt()
- if(f||s)lookout=0;cam.position.set(x,lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
+ if(f||s)lookout=0;cam.position.set(x,lookout||eyeHeight+elevation(x,z)+jumpOffset,z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
   const w=innerWidth*unit/2,h=innerHeight*unit/2
