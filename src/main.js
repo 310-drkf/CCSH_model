@@ -1263,57 +1263,6 @@ for(let i=-56;i<58;i+=4){
 box(0,-.025,-71,162,.045,18,0x636362)
 box(0,.002,-71,162,.009,.1,0xe4c78b)
 box(-48,1,-59,65,2,.35,0xaaa69d);block(-48,-59,65,.35)
-const views=[
- ['操場朝北 · 信義樓',11,-6,0,.27],
- ['操場朝西 · 雁翔樓',-18,6,Math.PI/2,.16],
- ['操場朝東 · 仁愛樓',4,6,-Math.PI/2,.12],
- ['操場朝南 · 忠孝樓與司令臺',6,-4,Math.PI,.16],
- ['永福路 · 雁翔樓',-95,5,-Math.PI/2,.31],
- ['五妃街 · 四維樓',-46,-76,Math.PI,.21],
- ['五妃街 · 教資中心',11,-76,Math.PI,.21],
- ['忠義路 · 東北角',96,-27,Math.PI/2,.22],
- ['忠義路 · 仁愛樓',96,9,Math.PI/2,.16],
- ['忠義路 · 科實樓',96,39,Math.PI/2,.2],
- ['司令臺 · 正面',7,17,Math.PI-.25,.32],
- ['穿堂 · 朝操場',gate,44,0,.01],
- ['仁愛樓 · 斜看走廊',31,18,-.88,.19],
- ['校慶影片 · 高處俯看',40,-21,Math.PI-.55,-.18,14],
- ['校門內 · 穿堂入口',-2.5,55.8,.02,.2],
- ['跑道 · 司令臺側面',17,24,1.97,.085],
- ['操場 · 仁愛樓正面',16,1,-Math.PI/2,.155],
- ['穿堂 · 回望校門',5,36,Math.PI,.05],
- ['司令臺 · 跑道斜看磚塔',10,19,2.28,.19],
- ['穿堂中央 · 朝操場',gate+2,39,0,-.055],
- ['仁愛樓 · 全景',-6,2,-Math.PI/2,.12,5],
- ['南側跑道 · 仁愛樓與信義樓',-10,26,-1.03,.105],
- ['東南角 · 屋頂群',93,66,.78,-.62,52],
- ['忠孝樓 · 屋頂與塔樓',-16,-5,Math.PI+.38,-.36,36],
- ['信義樓 · 屋頂',-2,4,-.13,-.43,35],
- ['仁愛樓東側 · 機踏車停車棚',66,19,-.45,.15],
- ['五妃街上空 · 信義樓與後棟',-10,-78,-2.5,-.59,38],
- ['信義樓 · 西段斜廊',-5.95,-9,0,.18],
- ['東北角 · 轉角連廊',28,-12,-.89,.04,6],
- ['東南角 · 沿街棚頂',93,73,.77,-.57,27],
- ['健康路口 · 東南角校名',85,70,.65,.45],
- ['健康路 · 忠孝樓格柵',10,68,.51,.46],
- ['圖書館 · 黃色入口',34.76,-15.76,-Math.PI/4,.135],
- ['圖書館 · 階梯廣場',34.6,-21.9,-1.54,.04,3.55],
- ['圖書館 · 花架下',40.74,-9.3,-.15,.09],
- ['圖書館 · 回望操場',42.58,-23.58,2.38,-.08],
- ['操場 · 跑道與球場',-2,7.2,0,-Math.PI/2,62],
- ['南側直道 · 朝西',36,25,Math.PI/2,-.14,5.8],
- ['東彎 · 俯看分道',12,-8,-2.32,-.86,28],
- ['西彎 · 俯看分道',-14,-8,2.32,-.86,28],
- ['活動中心 · 四維樓入口',X((296+365)/2),-5,0,.18]]
-const picker=document.querySelector('#view-picker')
-// Preserve the saved numeric view IDs while putting the new route first.
-for(const i of [...views.keys()].sort((a,b)=>Number(b>=32)-Number(a>=32)))picker.add(new Option(views[i][0],i))
-picker.onchange=()=>{
- const [title,a,b,c,d,h]=views[+picker.value]
- activityUpper=false;activityBalcony=false;activityBelow=false;resetJump();lookout=h||0;x=a;z=b;yaw=c;pitch=d
- if(topView)toggle()
- picker.selectedIndex=0;picker.blur()
-}
 for(const u of [-18,-4,16,29])for(let i=-2;i<=2;i++)crown(u+i*.46,1.53,-24.8,.47)
 finish.bakeContacts(walls)
 let windows
@@ -1415,10 +1364,6 @@ let tilted=false
 angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'切換斜視'}
 function toggle(){resetJump();topView=!topView;document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
-document.querySelectorAll('footer button:not(#mode):not(#exit-floor)').forEach((b,i)=>b.onclick=()=>{
- activityUpper=false;activityBalcony=false;activityBelow=false;lookout=0;resetJump();[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
- if(topView)toggle()
-})
 onkeydown=e=>{if(e.target.matches('select,button'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)startJump();return}keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterBuilding()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
