@@ -15,7 +15,13 @@ export function createFloorTour(buildings, scale) {
  let group, signTexture, signMaterial, signGeometry, limits, barriers=[], stairAssets=[], probe, probeTarget, mirrorSurfaces=[], nextUp, nextDown, x=0,z=0,yaw=-Math.PI/2,pitch=0
  const mat=(color)=>new T.MeshStandardMaterial({color,roughness:.86})
  const wall=mat(0xe7e2d4), trim=mat(0xa3aaa0), floor=mat(0xc5beb0), accent=mat(0x6c8983), dark=mat(0x566b69), wood=mat(0xa98158), sky=mat(0x8ab9c5), joints=mat(0xa3aaa2), board=mat(0x334e48)
- const contact=new T.MeshBasicMaterial({color:0x39453e,transparent:true,opacity:.12,depthWrite:false})
+ // A soft contact shadow complements the directional-light shadow without a hard rectangle.
+ const contactCanvas=document.createElement('canvas');contactCanvas.width=contactCanvas.height=128
+ const ca=contactCanvas.getContext('2d'),contactGradient=ca.createRadialGradient(64,64,5,64,64,63)
+ contactGradient.addColorStop(0,'rgba(30,38,33,.32)');contactGradient.addColorStop(.55,'rgba(30,38,33,.17)');contactGradient.addColorStop(1,'rgba(30,38,33,0)')
+ ca.fillStyle=contactGradient;ca.fillRect(0,0,128,128)
+ const contactMap=new T.CanvasTexture(contactCanvas);contactMap.colorSpace=T.SRGBColorSpace
+ const contact=new T.MeshBasicMaterial({map:contactMap,transparent:true,depthWrite:false})
  const hallWood=mat(0xc49a69), seat=mat(0xaeb5b0), curtain=mat(0x684343), readingFloor=mat(0xaaa99f), hallFloor=mat(0xb9b8af), sportRail=mat(0x8e4946)
  const garageFloor=mat(0xa6aaa5), safety=mat(0xd9bd65), danceFloor=mat(0x343c3d), mirror=mat(0xa4b1ae), tableBlue=mat(0x435f78), rubber=mat(0x303738), vehicleGlass=mat(0x6f888b), lampGlass=mat(0xe8e3c4)
  const vehicleColors=[0xb5c0bc,0x718d93,0x9d7771,0x89948a].map(mat)
@@ -29,16 +35,35 @@ export function createFloorTour(buildings, scale) {
   const shade=218+(row*7+col*11)%10;tileCtx.fillStyle=`rgb(${shade},${shade-2},${shade-7})`
   tileCtx.fillRect(col*64+1,row*64+1,62,62)
  }
+ // Fine, deterministic aggregate gives the illustrative tiles a subtle surface rather than flat colour.
+ let grainSeed=73
+ function grainRandom(){grainSeed=(grainSeed*16807)%2147483647;return grainSeed/2147483647}
+ for(let i=0;i<24000;i++){
+  const px=Math.floor(grainRandom()*512),py=Math.floor(grainRandom()*512)
+  tileCtx.fillStyle=i%2?'rgba(74,72,65,.08)':'rgba(255,255,250,.12)';tileCtx.fillRect(px,py,1,1)
+ }
  const floorMap=new T.CanvasTexture(tileCanvas);floorMap.colorSpace=T.SRGBColorSpace
- floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floor.map=floorMap;floor.color.set(0xffffff);readingFloor.map=floorMap
+ floorMap.wrapS=floorMap.wrapT=T.RepeatWrapping;floorMap.anisotropy=4;floor.map=floorMap;floor.color.set(0xffffff);readingFloor.map=floorMap
  // Project the floor grid in metres so small landings and large halls have the same tile scale.
  for(const material of [floor,readingFloor]){
+  material.bumpMap=floorMap;material.bumpScale=.006
   material.customProgramCacheKey=()=> 'interior-floor-world-uv'
   material.onBeforeCompile=shader=>{shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
    #ifdef USE_MAP
     vMapUv=(modelMatrix*vec4(position,1.0)).xz/3.2;
+    vBumpMapUv=vMapUv;
    #endif`)}
  }
+ // Low-contrast grain remains illustrative; furniture dimensions and finishes are not surveyed.
+ const furnitureCanvas=document.createElement('canvas');furnitureCanvas.width=256;furnitureCanvas.height=256
+ const fa=furnitureCanvas.getContext('2d');fa.fillStyle='#d5bb98';fa.fillRect(0,0,256,256)
+ for(let i=0;i<350;i++){
+  const yy=grainRandom()*256,xx=grainRandom()*256
+  fa.strokeStyle=i%3?'rgba(95,64,37,.055)':'rgba(255,245,221,.13)';fa.lineWidth=.5+grainRandom()
+  fa.beginPath();fa.moveTo(xx,yy);fa.bezierCurveTo(xx+24,yy-1+grainRandom()*2,xx+55,yy-1+grainRandom()*2,xx+100,yy);fa.stroke()
+ }
+ const furnitureMap=new T.CanvasTexture(furnitureCanvas);furnitureMap.colorSpace=T.SRGBColorSpace;furnitureMap.anisotropy=4
+ wood.map=furnitureMap;wood.bumpMap=furnitureMap;wood.bumpScale=.003
  // Soft, procedural daylight and foliage keep unverified views illustrative.
  const view=document.createElement('canvas');view.width=512;view.height=256
  const va=view.getContext('2d'),gradient=va.createLinearGradient(0,0,0,256)

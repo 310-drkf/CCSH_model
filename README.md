@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.48
+# 家齊高中校園漫遊 v0.49
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.49 室內紋理與接地光影
+
+示意室內地磚加入細微顆粒和凹凸，木製家具加入木紋，家具下方的接地陰影改為柔和漸層；材質與光線並非現場實測。
 
 ## v0.48 跑道材質
 
