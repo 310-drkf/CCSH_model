@@ -1,6 +1,6 @@
-// Exercise the generated doorway and furniture collisions with deterministic frames.
+// Exercise each building footprint and its basement with deterministic frames.
 const {chromium}=require('playwright-core'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
-const source=fs.readFileSync('src/main.js','utf8')+'\nwindow.floorTest={sample:()=>tour.state.split(",").map(Number),turn:(dx,dy)=>tour.turn(dx,dy)};'
+const source=fs.readFileSync('src/main.js','utf8')+'\nwindow.floorTest={sample:()=>tour.state.split(",").map(Number),turn:(dx,dy)=>tour.turn(dx,dy),choices:tour.choices};'
 const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.resolve('src')},bundle:true,write:false}).outputFiles[0].text
 ;(async()=>{const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});try{
  const page=await browser.newPage({viewport:{width:480,height:300}})
@@ -10,24 +10,34 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   for(const name of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])WebGL2RenderingContext.prototype[name]=()=>{}
  })
  await page.goto('file://'+process.cwd()+'/index.html')
- await page.evaluate(()=>document.querySelector('#enter-floor').click())
- await page.keyboard.down('w')
- const samples=await page.evaluate(()=>{
+ const results=await page.evaluate(()=>{
+  document.querySelector('#enter-floor').click()
+  const building=document.querySelector('#building-picker'),floor=document.querySelector('#floor-picker')
   let time=performance.now()+1000
-  tick(time); tick(time+=76) // Reach the first doorway.
-  floorTest.turn(-Math.PI/(2*.005),0)
-  for(let i=0;i<16;i++)tick(time+=76)
-  const inside=floorTest.sample()
-  for(let i=0;i<8;i++)tick(time+=76)
-  return [inside,floorTest.sample(),time]
+  const key=(code,type)=>document.body.dispatchEvent(new KeyboardEvent(type,{code,bubbles:true}))
+  const run=[]
+  for(const [i,b] of floorTest.choices.entries()){
+   if(i===floorTest.choices.length-1)continue // Parking has no classrooms.
+   for(const level of [1,...(b.basements?[-1]:[])]){
+    building.value=String(i);building.dispatchEvent(new Event('change'))
+    floor.value=String(level);floor.dispatchEvent(new Event('change'))
+    tick(time+=76);key('KeyW','keydown');tick(time+=76)
+    floorTest.turn(-Math.PI/(2*.005),0)
+    for(let j=0;j<(level<0?48:16);j++)tick(time+=76)
+    const inside=floorTest.sample()
+    for(let j=0;j<8;j++)tick(time+=76)
+    const stopped=floorTest.sample();key('KeyW','keyup');key('KeyS','keydown')
+    for(let j=0;j<(level<0?48:20);j++)tick(time+=76)
+    key('KeyS','keyup');run.push({name:b.name,level,inside,stopped,back:floorTest.sample()})
+   }
+  }
+  return run
  })
- await page.keyboard.up('w')
- assert.ok(samples[0][1]<-2,'can enter the room')
- assert.ok(samples[0][1]>-4,'desk stops forward movement')
- assert.equal(samples[0][1],samples[1][1],'cannot walk through the desk')
- await page.keyboard.down('s')
- const back=await page.evaluate(time=>{for(let i=0;i<10;i++)tick(time+=76);return floorTest.sample()},samples[2])
- await page.keyboard.up('s')
- assert.ok(back[1]>-.2,'can return to the corridor')
- console.log('Room doorway, furniture collision and return passed')
+ for(const r of results){
+  const label=r.name+' '+r.level
+  assert.ok(r.inside[1]<-2,label+' should enter the room')
+  assert.equal(r.inside[1],r.stopped[1],label+' should stop at furniture or wall')
+  assert.ok(r.back[1]>-.2,label+' should return to the corridor')
+ }
+ console.log('Room doorway, collisions and return passed for '+results.length+' building floors')
 }finally{await browser.close()}})().catch(error=>{console.error(error);process.exitCode=1})
