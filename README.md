@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.27
+# 家齊高中校園漫遊 v0.28
 
 [開啟線上校園](https://timcsy.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/timcsy/CCSH_model/actions/workflows/pages.yml)
+
+## v0.28 樓層選單收合
+
+「樓層導覽」面板可收合及展開，縮小遮擋；展開後仍可切換建築或樓層。
 
 ## v0.27 示意教室
 

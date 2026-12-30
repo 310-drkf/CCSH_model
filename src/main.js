@@ -1070,6 +1070,12 @@ finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
 const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
 let inFloor=false
+const floorToggle=document.querySelector('#floor-toggle')
+floorToggle.onclick=()=>{
+ const collapsed=document.body.classList.toggle('floor-collapsed')
+ floorToggle.setAttribute('aria-expanded',String(!collapsed))
+ floorToggle.textContent=collapsed?'展開':'收合';floorToggle.blur()
+}
 for(const [i,b] of tour.choices.entries())buildingPicker.add(new Option(b.name,i))
 function updateFloors(){
  const building=tour.choices[+buildingPicker.value],count=building.floors,previous=+floorPicker.value||1

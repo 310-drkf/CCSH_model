@@ -37,3 +37,7 @@
 ## GitHub CLI 與 Git 認證
 
 Git Credential Manager 不一定能取用已登入的 GitHub CLI 憑證；先檢查 `gh auth status`，再只對該次 Git 命令使用 `gh auth git-credential`，可避免變更全域設定。適用於 GitHub CLI 已登入、一般 HTTPS 推送卻要求使用者名稱的環境；不要輸出或保存 token。
+
+## 可收合的樓層控制
+
+320 像素寬的手機上，固定展開的樓層選擇器會遮住大量視野。將選擇器收合成單列並保留展開按鈕，且用 `aria-expanded` 標記狀態；即使在室內也保留該按鈕。適用於需長時間觀察 3D 場景的行動版導覽。
