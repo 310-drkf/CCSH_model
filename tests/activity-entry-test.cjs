@@ -14,15 +14,15 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
   for(const side of [-1,1]){
    activityTest.place(side);tick(t+=76);const start=activityTest.pose()
    key('keydown');for(let i=0;i<30;i++)tick(t+=76);key('keyup')
-   const landing=activityTest.pose(),visible=!document.querySelector('#activity-enter').hidden
-   if(side<0)document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));else document.querySelector('#activity-enter').click()
+   const landing=activityTest.pose(),visible=!document.querySelector('#building-entry').hidden
+   if(side<0)document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));else document.querySelector('#building-entry').click()
    const entered=[document.body.classList.contains('inside'),document.querySelector('#building-picker').value,document.querySelector('#floor-picker').value]
    document.querySelector('#exit-floor').click();tick(t+=76);const back=activityTest.pose()
    sides.push({start,landing,visible,entered,back})
   }
   activityTest.ground();tick(t+=76);key('keydown');for(let i=0;i<25;i++)tick(t+=76);key('keyup')
-  const landing=activityTest.pose(),groundVisible=!document.querySelector('#activity-enter').hidden,buttonText=document.querySelector('#activity-enter').textContent
-  document.querySelector('#activity-enter').click();const groundEntered=[document.body.classList.contains('inside'),document.querySelector('#building-picker').value,document.querySelector('#floor-picker').value]
+  const landing=activityTest.pose(),groundVisible=!document.querySelector('#building-entry').hidden,buttonText=document.querySelector('#building-entry').textContent
+  document.querySelector('#building-entry').click();const groundEntered=[document.body.classList.contains('inside'),document.querySelector('#building-picker').value,document.querySelector('#floor-picker').value]
   document.querySelector('#exit-floor').click();tick(t+=76)
   return {arc,sides,ground:{landing,visible:groundVisible,buttonText,entered:groundEntered,back:activityTest.pose()}}
  })
@@ -47,7 +47,7 @@ const js=require('esbuild').buildSync({stdin:{contents:source,resolveDir:path.re
  const layout=await mobile.evaluate(()=>{
   let t=performance.now()+1000;activityTest.place(1);tick(t+=76)
   document.body.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyW',bubbles:true}));for(let i=0;i<30;i++)tick(t+=76);document.body.dispatchEvent(new KeyboardEvent('keyup',{code:'KeyW',bubbles:true}))
-  const prompt=document.querySelector('#activity-enter'),a=prompt.getBoundingClientRect(),b=document.querySelector('#pad [data-k=KeyW]').getBoundingClientRect()
+  const prompt=document.querySelector('#building-entry'),a=prompt.getBoundingClientRect(),b=document.querySelector('#pad [data-k=KeyW]').getBoundingClientRect()
   const overlap=a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
   prompt.click();return {overlap,entered:document.body.classList.contains('inside')}
  })

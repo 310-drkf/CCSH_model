@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.46
+# 家齊高中校園漫遊 v0.47
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.47 圖書館入口
+
+沿圖書館廣場階梯走到黃色入口，可按 E 或點按進入教資館一樓圖書館區示意；返回室外時回到原來的階梯平臺。入口與室內連接為示意，室內樓層仍可使用樓梯。
 
 ## v0.46 四維樓一樓入口
 

@@ -1159,16 +1159,26 @@ for(const [g,items] of batches){
 }
 finish.capture(r,scene,windows)
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
-const activityButton=document.querySelector('#activity-enter')
+const entryButton=document.querySelector('#building-entry')
 function activityEntryLevel(u,v){
  if(Math.abs(v-(activityZ-.8))<=.725&&[-1,1].some(side=>{const t=(u-(activityX+side*12))/(-side*7.9);return t>=.82&&t<=1}))return 2
  if(Math.abs(u-activityX)<=2.5&&v>=activityZ+.3&&v<=activityZ+1.4)return 1
  return null
 }
-function updateActivityPrompt(){
- const level=topView?null:activityEntryLevel(x,z)
- activityButton.hidden=level===null
- if(level!==null)activityButton.textContent='進入四維樓'+(level===1?'一':'二')+'樓（E）'
+function libraryEntryNearby(u,v){
+ const localU=(u-libraryX+v-libraryZ)*L,localV=(v-libraryZ-u+libraryX)*L
+ return Math.abs(localU)<=1.8&&localV>=.45&&localV<=1.45&&plazaHeight(u,v)>=1
+}
+function buildingEntryAt(u,v){
+ const activityLevel=activityEntryLevel(u,v)
+ if(activityLevel!==null)return {name:'四維樓',level:activityLevel,stair:activityLevel===2,label:'四維樓'+(activityLevel===1?'一':'二')+'樓'}
+ if(libraryEntryNearby(u,v))return {name:'教資館',level:1,stair:false,label:'圖書館一樓'}
+ return null
+}
+function updateBuildingPrompt(){
+ const target=topView?null:buildingEntryAt(x,z)
+ entryButton.hidden=target===null
+ if(target!==null)entryButton.textContent='進入'+target.label+'（E）'
 }
 const tour=createFloorTour(buildings,scale),buildingPicker=document.querySelector('#building-picker'),floorPicker=document.querySelector('#floor-picker')
 let inFloor=false
@@ -1201,13 +1211,13 @@ floorPicker.onchange=()=>{if(inFloor)loadFloor();else updateFloorNote();floorPic
 updateFloors();updateFloorNote()
 document.querySelector('#enter-floor').onclick=()=>{if(topView)toggle();inFloor=true;document.body.classList.add('inside');keys={};loadFloor();document.querySelector('#enter-floor').blur()}
 document.querySelector('#exit-floor').onclick=()=>{inFloor=false;document.body.classList.remove('inside');keys={};previousFrame=undefined;document.querySelector('#exit-floor').blur()}
-function enterActivity(){
- const level=activityEntryLevel(x,z)
- if(inFloor||topView||level===null)return
- buildingPicker.value=String(buildings.findIndex(b=>b.name==='四維樓'));updateFloors();floorPicker.value=String(level)
- inFloor=true;document.body.classList.add('inside');keys={};loadFloor();if(level===2)tour.arrive(true);activityButton.blur()
+function enterBuilding(){
+ const target=buildingEntryAt(x,z)
+ if(inFloor||topView||target===null)return
+ buildingPicker.value=String(buildings.findIndex(b=>b.name===target.name));updateFloors();floorPicker.value=String(target.level)
+ inFloor=true;document.body.classList.add('inside');keys={};loadFloor();if(target.stair)tour.arrive(true);entryButton.blur()
 }
-activityButton.onclick=enterActivity
+entryButton.onclick=enterBuilding
 
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,drag,keys={}
 const overhead=new T.OrthographicCamera(-1,1,1,-1,.1,500)
@@ -1227,7 +1237,7 @@ document.querySelectorAll('footer button:not(#mode):not(#exit-floor)').forEach((
  lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
 })
-onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterActivity()}
+onkeydown=e=>{if(e.target.matches('select,button'))return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat&&!inFloor)toggle();if(e.code==='KeyE'&&!e.repeat)enterBuilding()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={};drag=null}
 for(const b of document.querySelectorAll('#pad button')){
@@ -1259,9 +1269,9 @@ function frame(now){
  const state=[x,z,yaw,pitch,lookout,topView,tilted,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
- updateActivityPrompt()
+ updateBuildingPrompt()
  if(!topView){if(free(x+dx,z))x+=dx;if(free(x,z+dz))z+=dz
- updateActivityPrompt()
+ updateBuildingPrompt()
  if(f||s)lookout=0;cam.position.set(x,lookout||1.65+elevation(x,z),z);cam.rotation.set(pitch,yaw,0,'YXZ')}
  else{
   const unit=Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))
