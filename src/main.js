@@ -1099,7 +1099,7 @@ function updateFloors(){
  floorPicker.value=String(next)
  if(!floorPicker.value)floorPicker.value='1'
 }
-function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);previousFrame=undefined}
+function loadFloor(){tour.create(+buildingPicker.value,+floorPicker.value);r.shadowMap.needsUpdate=true;previousFrame=undefined}
 buildingPicker.onchange=()=>{updateFloors();if(inFloor)loadFloor();buildingPicker.blur()}
 floorPicker.onchange=()=>{if(inFloor)loadFloor();floorPicker.blur()}
 updateFloors()

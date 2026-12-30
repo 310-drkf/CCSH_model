@@ -6,7 +6,10 @@ export function createFloorTour(buildings, scale) {
  const scene=new T.Scene()
  scene.background=new T.Color(0xc8dfe5)
  scene.add(new T.HemisphereLight(0xeaf6ff,0x8d8875,2.15))
- const sun=new T.DirectionalLight(0xfff0d7,2);sun.position.set(-15,25,10);scene.add(sun)
+ const sun=new T.DirectionalLight(0xfff0d7,2);sun.position.set(-15,25,10);sun.castShadow=true
+ Object.assign(sun.shadow.camera,{left:-65,right:65,top:65,bottom:-65,near:.5,far:130})
+ sun.shadow.camera.updateProjectionMatrix();sun.shadow.mapSize.set(innerWidth<720?512:1024,innerWidth<720?512:1024)
+ sun.shadow.bias=-.0002;sun.shadow.normalBias=.035;scene.add(sun)
  const camera=new T.PerspectiveCamera(69,1,.06,300)
  const choices=[...buildings,{name:'忠孝樓·中央塔樓',boundsPx:[0,0,17,22],floors:7,kind:'tower',historical:true},{name:'機踏車停車棚',boundsPx:[0,0,43,23],floors:3}]
  let group, signTexture, signMaterial, signGeometry, limits, barriers=[], stairAssets=[], nextUp, nextDown, x=0,z=0,yaw=-Math.PI/2,pitch=0
@@ -63,7 +66,7 @@ export function createFloorTour(buildings, scale) {
  }
  const woodMap=new T.CanvasTexture(planks);woodMap.colorSpace=T.SRGBColorSpace;woodMap.wrapS=woodMap.wrapT=T.RepeatWrapping;woodMap.repeat.set(8,4);hallWood.map=woodMap;hallWood.color.set(0xffffff)
  const geo=new T.BoxGeometry()
- function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);group.add(o);return o}
+ function box(x,y,z,w,h,d,m){const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=y<3.4&&(y>.1||h>.3)&&h<3.3&&m!==contact;group.add(o);return o}
  function barrier(cx,cz,w,d){barriers.push([cx,cz,w/2+.27,d/2+.27])}
  function create(index,level){
   if(group){scene.remove(group);group.traverse(object=>{if(object.isInstancedMesh)object.dispose()});group.clear();if(signTexture)signTexture.dispose();if(signMaterial)signMaterial.dispose();if(signGeometry)signGeometry.dispose();for(const item of stairAssets)item.dispose();stairAssets=[]}
@@ -82,6 +85,9 @@ export function createFloorTour(buildings, scale) {
   const count=Math.max(2,Math.round(length/7)),span=length/count
   const roomDepth=depth-3.2, mid=-3.2/2-roomDepth/2
   limits={length,depth}
+  const shadowExtent=Math.max(length+20,depth+10)/2
+  Object.assign(sun.shadow.camera,{left:-shadowExtent,right:shadowExtent,top:shadowExtent,bottom:-shadowExtent})
+  sun.shadow.camera.updateProjectionMatrix()
   const levels=[...Array.from({length:b.basements||0},(_,i)=>-(b.basements-i)),...Array.from({length:b.floors},(_,i)=>i+1),...(b.historicalFloors||[])]
   const levelIndex=levels.indexOf(level);nextDown=levels[levelIndex-1];nextUp=levels[levelIndex+1]
   function ends(material){

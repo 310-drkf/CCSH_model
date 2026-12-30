@@ -1,6 +1,10 @@
-# 家齊高中校園漫遊 v0.34
+# 家齊高中校園漫遊 v0.35
 
 [開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+## v0.35 室內光影
+
+示意室內增加家具和書架的方向光陰影，切換樓層時重新計算；材質、光源方向仍為示意，並非現場測量。
 
 ## v0.34 教資館閱覽室示意
 
