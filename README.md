@@ -1,6 +1,20 @@
 # 家齊高中校園漫遊 v0.62
 
-[開啟線上校園](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+[開啟本儲存庫的線上模型](https://310-drkf.github.io/CCSH_model/)　·　[部署紀錄](https://github.com/310-drkf/CCSH_model/actions/workflows/pages.yml)
+
+本儲存庫是 [timcsy/CCSH_model](https://github.com/timcsy/CCSH_model) 的 fork。[原作者的線上模型](https://timcsy.github.io/CCSH_model/)與上方的本儲存庫版本分別發布，不會自動同步；請使用上方連結查看這裡的最新成果。
+
+## 目前進度
+
+穿堂已初步調整為平整地坪，並加入公告板及桌椅；位置與尺寸仍待核對。四維樓一樓、地下室和二樓已與室外連接，可經入口和樓梯步行進出。
+
+其他建築目前仍以獨立樓層示意導覽為主，尚未全部接成連續空間；「校內與沿街視角」選單仍在，跳躍與降低視角尚未完成。室內配置、部分用途及尺寸仍需現場資料核實。
+
+桌面使用 WASD 或方向鍵移動、拖曳環顧，Shift 快走，M 切換鳥瞰；手機可使用畫面上的方向按鈕與拖曳操作。參考影片、照片與本機預覽未上傳，線上模型不依賴這些檔案。
+
+## 歷史更新紀錄
+
+以下各版本記錄當時的狀態，後續版本可能已改變先前功能；目前狀態請以上方說明為準。
 
 ## v0.62 穿堂初步調整
 
