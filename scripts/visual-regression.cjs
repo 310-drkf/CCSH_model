@@ -1,5 +1,5 @@
-// Compare the shipped bundles, including the real viewpoint picker and both
-// aerial cameras. Chrome only. Store captures outside Git.
+// Compare shipped bundles using review-only viewpoints and both aerial cameras.
+// Chrome only. Store captures outside Git.
 const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process')
 const {chromium}=require('playwright-core')
 const baseline=process.env.CAMPUS_BASELINE||'fb77252',dir='references/performance/check'
@@ -14,7 +14,13 @@ async function run(){
    p.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,160))})
    const body=version==='current'?fs.readFileSync('campus.js'):execFileSync('git',['show',baseline+':campus.js'],{maxBuffer:5e6})
    await p.route('**/campus.js',q=>q.fulfill({body,contentType:'application/javascript'}))
-   await p.addInitScript(()=>{window.requestAnimationFrame=f=>window.tick=f})
+   // Older bundles expect these controls in the HTML; current bundles create
+   // review controls only when the flag is enabled.
+   await p.route('**/index.html',route=>{
+    const html=fs.readFileSync('index.html','utf8').replace('<script src="campus.js">','<button id="more">•••</button><select><option disabled selected>測試視角</option></select><script src="campus.js">')
+    return route.fulfill({body:html,contentType:'text/html'})
+   })
+   await p.addInitScript(()=>{window.__CCSH_REVIEW__=true;window.requestAnimationFrame=f=>window.tick=f})
    await p.goto('file://'+path.resolve('index.html'),{timeout:120000})
    const ids=await p.evaluate(()=>Array.from(document.querySelector('select').options).filter(o=>!o.disabled).map(o=>o.value))
    if(ids.length<174)throw Error('Missing viewpoints')

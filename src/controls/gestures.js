@@ -5,17 +5,6 @@ export function controls(canvas,air,look,zoomLens){
  const view={x:0,z:4,zoom:1,forward:0,right:0}
  const points=new Map(),pad=document.querySelector('#pad'),knob=pad.firstElementChild
  const reset=document.querySelector('#resetView')
- const more=document.querySelector('#more')
- function menu(open){
-  document.body.classList.toggle('expanded',open)
-  more.setAttribute('aria-expanded',String(open))
-  more.setAttribute('aria-label',open?'收起地點選單':'展開地點選單')
-  more.textContent=open?'×':'•••'
- }
- more.onclick=()=>{cancel();menu(!document.body.classList.contains('expanded'))}
- document.querySelector('footer').addEventListener('click',()=>menu(false))
- document.querySelector('select').addEventListener('change',()=>menu(false))
- addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
  let stick=null
  const scale=()=>Math.max(178/innerWidth,150/Math.max(1,innerHeight-94))/view.zoom
  function transform(x,y,u,v,factor){
@@ -36,7 +25,6 @@ export function controls(canvas,air,look,zoomLens){
  }
  canvas.onpointerdown=e=>{
   if(e.button!==0||points.size>=2)return
-  menu(false)
   canvas.setPointerCapture(e.pointerId)
   points.set(e.pointerId,{x:e.clientX,y:e.clientY})
  }
@@ -94,5 +82,5 @@ export function controls(canvas,air,look,zoomLens){
  addEventListener('blur',cancel)
  addEventListener('resize',cancel)
  document.addEventListener('visibilitychange',cancel)
- return {view,scale,home,switchMode(){cancel();menu(false);reset.textContent=air().active?'重設鳥瞰':'重設縮放';reset.hidden=!air().active&&zoomLens(1)===1}}
+ return {view,scale,home,switchMode(){cancel();reset.textContent=air().active?'重設鳥瞰':'重設縮放';reset.hidden=!air().active&&zoomLens(1)===1}}
 }

@@ -74,15 +74,19 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  for(const width of [320,360,430]){
   await p.setViewportSize({width,height:740});await wait()
   assert.equal(await p.locator('footer button:visible').count(),1)
-  await p.tap('#more');await p.waitForSelector('.expanded select')
-  assert.equal(await p.locator('footer button:visible').count(),5)
-  assert.ok(await p.locator('select').isVisible())
-  for(const button of await p.locator('footer button').all()){
+  assert.equal(await p.locator('select,#more').count(),0,'no location switcher on mobile')
+  for(const button of [p.locator('#mode'),p.locator('#jump'),p.locator('#pad')]){
    const rect=await button.boundingBox()
    assert.ok(rect.x>=0&&rect.x+rect.width<=width,JSON.stringify([width,rect,await p.evaluate(()=>[innerWidth,visualViewport.width,document.body.scrollWidth])]))
   }
-  await p.tap("#more");await p.waitForSelector("select",{state:"hidden"})
+  const pad=await p.locator('#pad').boundingBox(),jump=await p.locator('#jump').boundingBox(),mode=await p.locator('#mode').boundingBox()
+  assert.ok(pad.x+pad.width<jump.x&&jump.y+jump.height<mode.y,'walking, jumping and bird view controls do not overlap')
  }
+ const desktop=await browser.newPage({viewport:{width:1000,height:700}})
+ await desktop.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
+ assert.equal(await desktop.locator('select,#more').count(),0,'no location switcher on desktop')
+ assert.equal(await desktop.locator('footer button').count(),1,'only bird view remains in the footer')
+ await desktop.close()
  assert.deepEqual(errors,[])
  console.log('Mobile multitouch, walking, pan, zoom, reset and layout passed')
  }finally{await browser.close()}

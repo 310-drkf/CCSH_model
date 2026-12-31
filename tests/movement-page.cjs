@@ -2,6 +2,7 @@
 // collisions, cameras and map updates, but draw only the first frame per camera.
 // The mobile suite separately loads and renders the shipped bundle unmodified.
 module.exports=async function movementPage(page,probes=''){
+ await page.addInitScript(()=>{window.__CCSH_REVIEW__=true})
  const source=require('node:fs').readFileSync('src/main.js','utf8')
  const contents=source+'\n'+probes+`
  const drawnCameras=new Set(),drawScene=r.render.bind(r)

@@ -56,8 +56,11 @@ const routeHint=document.querySelector('#routeHint')
 const {views}=buildViews({gate,wings,westShift})
 const {hitsHall}=buildPassages({upperSteps,batches,cube,finish,scene,box,block,grade,foliage})
 const {tourStart}=buildViewList({views,westShift})
-const picker=document.querySelector('select')
-// Preserve the saved numeric view IDs while putting the new route first.
+// Fixed viewpoints are created only for automated geometry and visual review.
+const reviewMode=globalThis.__CCSH_REVIEW__===true
+const picker=reviewMode?(document.querySelector('select')||document.body.appendChild(document.createElement('select'))):null
+if(picker){
+if(!picker.options.length){const placeholder=new Option('測試視角','');placeholder.disabled=true;placeholder.selected=true;picker.add(placeholder)}
 for(const i of [...views.keys()].slice(tourStart).concat([109,110,111,107,108,100,101,102,103,104,105,106,95,96,97,98,99,85,86,87,88,89,90,91,92,93,94,81,82,83,84,78,79,80,74,75,76,77,72,73,66,67,68,44,52,53,54,55,...views.keys()]).filter((v,i,a)=>a.indexOf(v)===i))picker.add(new Option(views[i][0],i))
 picker.onchange=()=>{
  const [title,a,b,c,d,h,level=0,upper=false]=views[+picker.value]
@@ -69,6 +72,7 @@ picker.onchange=()=>{
  if(topView)toggle()
  input.home()
  picker.selectedIndex=0;picker.blur()
+}
 }
 buildFinalize({crown,apronBeds,batches,finish,walls})
 const shutter=bikeShutter(scene)
@@ -99,6 +103,9 @@ let tilted=false
 angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'切換斜視'}
 function toggle(){resetJump();topView=!topView;input.switchMode();document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
+if(reviewMode)for(const title of ['校門','操場','信義樓','仁愛樓']){
+ const button=document.createElement('button');button.textContent=title;mode.parentNode.insertBefore(button,document.querySelector('#hint'))
+}
 document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=()=>{
  deck=0;active=null;lookout=0;resetJump();[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()

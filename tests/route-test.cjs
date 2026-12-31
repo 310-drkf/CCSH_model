@@ -157,7 +157,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  `
  const js=require('esbuild').buildSync({stdin:{contents:src,resolveDir:require('node:path').resolve('src')},bundle:true,write:false}).outputFiles[0].text
  await p.route('**/campus.js',r=>r.fulfill({body:js,contentType:'application/javascript'}))
- await p.addInitScript(()=>window.requestAnimationFrame=f=>window.tick=f)
+ await p.addInitScript(()=>{window.__CCSH_REVIEW__=true;window.requestAnimationFrame=f=>window.tick=f})
  await p.goto('file://'+process.cwd()+'/index.html',{timeout:90000})
  const report=await p.evaluate(()=>{
   const s=document.querySelector('select')
