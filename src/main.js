@@ -63,6 +63,7 @@ picker.onchange=()=>{
  const [title,a,b,c,d,h,level=0,upper=false]=views[+picker.value]
  deck=level?-level:upper?Math.round((h-1.65)/3.7):0
  active=null
+ resetJump()
  lookout=upper?0:h||0
  x=level?coreX+a:a;z=level?coreZ+b:b;yaw=c;pitch=d
  if(topView)toggle()
@@ -76,6 +77,15 @@ const campusScene=buildCampusScene(scene,batches,finish,westShift,r,roofs,X,Z)
 const drawCampus=campusScene.draw
 const mode=document.querySelector('#mode'),map=document.querySelector('#map').getContext('2d')
 let lookout=0,x=gate,z=77,yaw=0,pitch=.27,topView=false,keys={}
+const eyeHeight=1.5,jumpGravity=14,jumpImpulse=4
+let jumpOffset=0,jumpVelocity=0
+function resetJump(){jumpOffset=0;jumpVelocity=0}
+function startJump(){if(topView||lookout||jumpOffset>0||jumpVelocity)return;jumpVelocity=jumpImpulse;previousFrame=undefined}
+function advanceJump(dt){
+ if(!jumpVelocity&&!jumpOffset)return
+ jumpOffset+=jumpVelocity*dt;jumpVelocity-=jumpGravity*dt
+ if(jumpOffset<=0&&jumpVelocity<0)resetJump()
+}
 const overhead=new T.OrthographicCamera(-1,1,1,-1,.1,500)
 const labels=document.querySelector('#names')
 const tags=[...roofs.map(([name,l,t,b,e,n])=>[name,X((l+b)/2),n*3.7,Z((t+e)/2)]),['機踏車停車棚',74,8,7],['圖書館入口',30,1,-17]].map(([name,u,h,v])=>{
@@ -87,16 +97,18 @@ labels.onclick=()=>{const off=document.body.classList.toggle('noNames');labels.t
 const angle=document.querySelector('#angle')
 let tilted=false
 angle.onclick=()=>{tilted=!tilted;angle.textContent=tilted?'切換正俯視':'切換斜視'}
-function toggle(){topView=!topView;input.switchMode();document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
+function toggle(){resetJump();topView=!topView;input.switchMode();document.body.classList.toggle('air',topView);mode.textContent=topView?'回到步行':'鳥瞰'}
 mode.onclick=toggle
 document.querySelectorAll('footer button:not(#mode)').forEach((b,i)=>b.onclick=()=>{
- deck=0;active=null;lookout=0;[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
+ deck=0;active=null;lookout=0;resetJump();[x,z,yaw,pitch]=[[gate,77,0,.27],[-2,26,0,.04],[0,-15,0,.25],[36,4,-Math.PI/2,.23]][i]
  if(topView)toggle()
  input.home()
 })
-onkeydown=e=>{if(e.target===picker)return;keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
+onkeydown=e=>{if(e.target.matches('select,button,input,textarea'))return;if(e.code==='Space'){e.preventDefault();if(!e.repeat)startJump();return}keys[e.code]=true;if(e.code==='KeyM'&&!e.repeat)toggle()}
 onkeyup=e=>keys[e.code]=false
 onblur=()=>{keys={}}
+document.querySelector('#jump').onpointerdown=e=>{e.preventDefault();startJump()}
+document.querySelector('#hint').textContent+='　·　空白鍵跳躍'
 const input=controls(r.domElement,()=>({active:topView,tilted}),(dx,dy)=>{
  yaw-=dx*.005/cam.zoom
  pitch=T.MathUtils.clamp(pitch-dy*.005/cam.zoom,-1.3,1.3)
@@ -119,18 +131,19 @@ function walkHeight(){return walker.height(deck,active,x,z)}
 let last=performance.now(),previousFrame
 function frame(now){
  const dt=Math.max(0,Math.min(.075,(now-last)/1000));last=now
+ advanceJump(dt)
  const f=nav.forward+Number(!!(keys.KeyW||keys.ArrowUp))-Number(!!(keys.KeyS||keys.ArrowDown)),s=nav.right+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft))
  const speed=dt*(keys.ShiftLeft||keys.ShiftRight?10:4.8)/Math.max(1,Math.hypot(f,s))
  const dx=speed*(s*Math.cos(yaw)-f*Math.sin(yaw)),dz=speed*(-f*Math.cos(yaw)-s*Math.sin(yaw))
  shutter.update(deck,x,z,topView||lookout)
- const state=[shutter.closed,deck,active,x,z,yaw,pitch,lookout,topView,tilted,nav.x,nav.z,nav.zoom,cam.zoom,innerWidth,innerHeight].join(',')
+ const state=[shutter.closed,deck,active,x,z,yaw,pitch,lookout,jumpOffset,topView,tilted,nav.x,nav.z,nav.zoom,cam.zoom,innerWidth,innerHeight].join(',')
  if((topView||(!f&&!s))&&state===previousFrame){requestAnimationFrame(frame);return}
  previousFrame=state
  if(!topView){const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.075))
  for(let i=0;i<steps;i++){move(x+dx/steps,z);move(x,z+dz/steps)}
  if(f||s)lookout=0
  const lean=lookout?0:railLean(deck,x,z,yaw,pitch)
- cam.position.set(x-(lookout?0:galleryLean(deck,x,z,yaw,pitch)),lookout||1.65+walkHeight(),z-lean)
+ cam.position.set(x-(lookout?0:galleryLean(deck,x,z,yaw,pitch)),lookout||eyeHeight+walkHeight()+jumpOffset,z-lean)
  cam.rotation.set(pitch,yaw,0,'YXZ')
  }
  else{

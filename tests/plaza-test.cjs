@@ -25,14 +25,14 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   const heights=samples.map(q=>q[2])
   console.log('hall',key,[...new Set(heights.map(v=>v.toFixed(2)))],samples.at(-1))
   assert.ok(samples.every(q=>q[3]))
-  assert.ok(samples.every(q=>q[1]<31.46||Math.abs(q[2]-1.65)<1e-5))
+  assert.ok(samples.every(q=>q[1]<31.46||Math.abs(q[2]-1.5)<1e-5))
   assert.ok(sign*(heights.at(-1)-heights[0])>.8)
   for(let i=1;i<heights.length;i++){
    const dh=sign*(heights[i]-heights[i-1])
    assert.ok(dh>=-1e-6&&dh<.16)
   }
  }
- for(const [id,height] of [[45,9.05],[46,12.75]]){
+ for(const [id,height] of [[45,8.9],[46,12.6]]){
   await chooseView(p,String(id))
   await p.keyboard.down('w')
   const [before,after,crossRail]=await p.evaluate(()=>{
@@ -62,7 +62,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  })
  await p.keyboard.up('Shift')
  await p.keyboard.up('w')
- assert.ok(traverse.every(q=>q[3]&&q[2]===12.75))
+ assert.ok(traverse.every(q=>q[3]&&q[2]===12.6))
  // The straight view now ends at the glass return. Reach the west corridor
  // by passing the end of the cabinet, toward the court, then heading west.
  assert.ok(traverse[0][0]>9&&traverse.at(-1)[0]<-6&&traverse.at(-1)[0]>-7.1)
@@ -76,7 +76,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   },metres)
   await p.keyboard.up(key)
   console.log('west turn',end)
-  assert.ok(end[3]&&end[2]===12.75)
+  assert.ok(end[3]&&end[2]===12.6)
   if(key==='w')assert.ok(end[0]<-8)
  }
  for(const id of [40,41,42,43]){
@@ -87,7 +87,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
   })
   assert.ok(pose[3])
   if(id>=42){
-   assert.ok(Math.abs(pose[2]-(id===42?-1.45:-4.55))<1e-6)
+   assert.ok(Math.abs(pose[2]-(id===42?-1.6:-4.7))<1e-6)
    assert.ok(!canCross&&!canExit)
    await p.keyboard.down('w')
    const moved=await p.evaluate(()=>{tick(performance.now()+100);return sample()})
@@ -104,7 +104,7 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  })
  await p.keyboard.up('w')
  // B1 first landing follows six of the nineteen estimated risers.
- assert.ok(Math.abs(climb[2]-(-3.1+6*3.1/19+1.65))<1e-6)
+ assert.ok(Math.abs(climb[2]-(-3.1+6*3.1/19+1.5))<1e-6)
  assert.ok(climb[3])
  const back=await p.evaluate(()=>{
   document.querySelector('footer button:not(#mode)').click()
@@ -122,9 +122,9 @@ const {chromium}=require('playwright-core'),assert=require('node:assert/strict')
  await p.keyboard.down('w')
  const path=await p.evaluate(()=>{let t=performance.now();tick(t);return Array.from({length:62},()=>{tick(t+=46);return sample()})})
  const heights=Array.from(new Set(path.map(q=>q[2].toFixed(3))))
- console.log(heights,path.at(-1));assert.ok(heights.length>=10);assert.ok(path.at(-1)[2]>2.74);assert.deepEqual(path.at(-1),path.at(-3))
+ console.log(heights,path.at(-1));assert.ok(heights.length>=10);assert.ok(path.at(-1)[2]>2.59);assert.deepEqual(path.at(-1),path.at(-3))
  await p.keyboard.up('w');await p.keyboard.down('s')
  const end=await p.evaluate(()=>{let t=performance.now()+4000;for(let i=0;i<40;i++)tick(t+=46);return sample()})
- assert.ok(end[2]<1.7)
+ assert.ok(end[2]<1.55)
  }finally{await b.close()}
 })()

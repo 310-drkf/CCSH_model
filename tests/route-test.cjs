@@ -127,7 +127,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  if(rollingDoors.length!==2)throw Error('Missing vehicle shutters')
  const doorBounds=new T.Box3(), hits=new Set()
  window.probe=()=>{
-  const y=cam.position.y
+  // Keep the existing conservative 1.65 m clearance probe despite the lower camera.
+  const y=cam.position.y+.15
   for(const door of rollingDoors){
    if(Math.abs(x-door.position.x)>1||Math.abs(z-door.position.z)>2)continue
    door.updateWorldMatrix(true,true)
@@ -218,7 +219,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   console.log('arrived',pos)
   assert.equal(pos[3],k)
   assert.equal(pos[4],null)
-  assert.ok(Math.abs(pos[2]-1.65-3.7*k)<1e-5)
+  assert.ok(Math.abs(pos[2]-1.5-3.7*k)<1e-5)
   if(k===0){
    assert.deepEqual(await p.evaluate(()=>[canWalk(-9.45,38),canWalk(-9.8,42.15),canWalk(-8.5,38)]),[false,false,true])
    assert.deepEqual(await p.evaluate(()=>[canWalk(-6.01,38.53),canWalk(-6.01,40.55),canWalk(-6.28,37.72),canWalk(-4.08,38.53),canWalk(-7.21,39.08)]),[false,false,true,true,true])
@@ -306,14 +307,14 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
  const route=[['s',1.695],['d',19.28],['w',4.645],['d',31.94],['w',3.93],['d',2.18],['w',54.85],['a',2.5],['w',1.1],['a',1.12],['w',1.37],['a',30.62],['w',22.63]]
  for(const [key,d] of route)await walk(key,d)
  console.log('north',pos)
- assert.ok(Math.abs(pos[2]-14.10)<1e-5)
+ assert.ok(Math.abs(pos[2]-13.95)<1e-5)
  for(const [key,d] of route.reverse())await walk(({s:'w',w:'s',a:'d',d:'a'})[key],d)
  // Retrace 16:33:07 up to the signed fifth floor and cross the open bridge.
  await walk('d',5.44)
  await walk('w',5.28);await walk('a',5.44);await walk('s',5.28)
  assert.equal(pos[3],4)
  assert.equal(await p.evaluate(()=>canWalk(14.55,40.5)),false)
- assert.ok(Math.abs(pos[2]-16.45)<1e-5)
+ assert.ok(Math.abs(pos[2]-16.30)<1e-5)
  // 03:58–04:05. Round the end of the cases and return from the west corridor.
  await walk('w',.91);await walk('a',2.22);await walk('w',2.23);await walk('a',4)
  await walk('d',4);await walk('s',2.23);await walk('d',2.22);await walk('s',.91)
@@ -362,7 +363,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
   }else await walk('w',distance)
   console.log('entry',id,pos)
   assert.equal(pos[3],level)
-  assert.ok(Math.abs(pos[2]-(1.65+3.1*level))<.01)
+  assert.ok(Math.abs(pos[2]-(1.5+3.1*level))<.01)
   await walk(id===100?'w':'s',distance)
   assert.equal(pos[3],0)
  }

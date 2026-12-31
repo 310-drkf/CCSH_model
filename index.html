@@ -40,6 +40,7 @@ header,.air:before,#touchTip{pointer-events:none}
  #routeHint{top:12px;left:auto;right:8px;transform:none;max-width:49vw;white-space:normal}
 }
 #more{display:none}
+#jump{display:none;position:fixed;right:14px;bottom:calc(126px + env(safe-area-inset-bottom));min-width:48px;min-height:48px;border-radius:24px;background:#102e2dbb;color:white;touch-action:manipulation;z-index:4}
 @media(pointer:coarse),(max-width:650px){
  header,#touchTip,body:not(.expanded) select,body:not(.expanded) footer button:not(#mode){display:none}
  #routeHint{top:12px}
@@ -48,6 +49,8 @@ header,.air:before,#touchTip{pointer-events:none}
  #pad.held{opacity:.92;transition-duration:.06s}
  #more,body:not(.expanded) footer,body:not(.expanded).air footer{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));margin:0;padding:0;border-radius:22px;background:#102e2d85;backdrop-filter:blur(9px);box-shadow:none}
  #more{display:block;right:14px;width:44px;height:44px;font-size:18px;letter-spacing:1px}
+ #jump{display:block}
+ .air #jump,.expanded #jump{display:none}
  body:not(.expanded) footer{left:auto;right:64px;transform:none}
  body:not(.expanded) #mode{background:transparent;color:white;padding:0 11px;font-size:13px}
  #resetView{bottom:calc(70px + env(safe-area-inset-bottom));right:14px;background:#102e2d99;border-radius:24px}
@@ -60,6 +63,7 @@ header,.air:before,#touchTip{pointer-events:none}
 <aside><canvas id="map" width="208" height="160"></canvas></aside>
 <select aria-label="校內與沿街視角"><option disabled selected>校內與沿街視角</option></select><footer><button id="mode">鳥瞰</button><button>校門</button><button>操場</button><button>信義樓</button><button>仁愛樓</button><div id="hint">WASD 或方向鍵移動　·　拖曳環顧　·　Shift 快走　·　M 切換鳥瞰</div></footer>
 <div id="pad" aria-label="移動搖桿"><span></span></div>
+<button id="jump" type="button" aria-label="跳躍">跳躍</button>
 <button id="resetView" hidden>重設縮放</button>
 
 <script src="campus.js"></script></html>
